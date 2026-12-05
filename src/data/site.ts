@@ -12,6 +12,9 @@ export const site = {
   hours: 'Har kuni 08:00 – 22:00',
   hoursNote: 'boʻlimlar jadvali shifokorga qarab farq qiladi',
   telegramBot: 'https://t.me/dimedcbot',
+  /** Klinikaning Telegram sahifasi (kanal): yangiliklar va eʼlonlar. Bot — `telegramBot`. */
+  telegramChannel: 'https://t.me/dimedklinika',
+  telegramChannelName: '@dimedklinika',
   instagram: 'https://instagram.com/dimedklinika',
   facebook: 'https://www.facebook.com/dimedklinika',
 } as const;

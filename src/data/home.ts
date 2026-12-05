@@ -242,6 +242,12 @@ const copy = {
     en: 'next to the Abdurashid shopping centre',
   },
   'contact.phone': { uz: 'Telefon', ru: 'Телефон', en: 'Phone' },
+  'contact.telegram': { uz: 'Telegram sahifamiz', ru: 'Наш Telegram', en: 'Our Telegram' },
+  'contact.telegram.note': {
+    uz: 'yangiliklar, eʼlonlar va tashrif shifokorlari',
+    ru: 'новости, объявления и приглашённые врачи',
+    en: 'news, announcements and visiting doctors',
+  },
   'contact.hours': { uz: 'Ish vaqti', ru: 'Часы работы', en: 'Opening hours' },
   'contact.hours.value': {
     uz: 'Har kuni 08:00 – 22:00',
