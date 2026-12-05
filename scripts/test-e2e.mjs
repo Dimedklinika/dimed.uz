@@ -162,6 +162,7 @@ for (const vp of [
       if (!b.checked) b.click();
     });
     await page.click('[data-pick="A1"]');
+    await page.click('#whoNext'); // bemor belgilanadi, «Davom etish» 5-qadamga o'tkazadi
     await page.waitForTimeout(400);
     assert.equal(await activeStep(page), 'Tasdiqlash', 'bemor tanlangach 5-qadam ochiladi');
 
@@ -174,6 +175,45 @@ for (const vp of [
     assert.equal(booked.privacyAccepted, true);
     assert.equal(await page.isVisible('.success'), true, 'muvaffaqiyat oynasi ko‘rinishi kerak');
     assert.deepEqual(jsErrors, []);
+    await ctx.close();
+  });
+
+  await test(`${vp.name}: bitta bemor «Tanlandi ✓», «Davom etish» roziliksiz o'chiq`, async () => {
+    const ctx = await browser.newContext(size);
+    await mockApi(ctx, { signedIn: true });
+    const page = await ctx.newPage();
+    await page.addInitScript(() => localStorage.removeItem('dimed_privacy_ok'));
+    await walkToPatientStep(page);
+
+    // Boshida hech kim tanlanmagan (activeId yo'q) — tugma o'chiq, izoh bemorni so'raydi.
+    assert.equal(await page.$$eval('.who-item.on', (l) => l.length), 0);
+    assert.equal(await page.$eval('#whoNext', (b) => b.disabled), true);
+    assert.match(await page.textContent('#whoNextHint'), /bemorni tanlang/i);
+    // Izoh: natijalar shu odam nomiga, xato bo'lsa — telefon va Telegram.
+    assert.match(await page.textContent('.who-hint'), /natijalari tanlangan bemor nomiga/);
+    assert.equal(await page.$$eval('.who-hint a', (l) => l.length), 2);
+
+    await page.click('[data-pick="A1"]');
+    assert.deepEqual(
+      await page.$$eval('.who-item.on', (l) => l.map((b) => b.dataset.pick)),
+      ['A1'],
+      'faqat bitta bemor tanlangan ko‘rinadi',
+    );
+    assert.equal(await page.$$eval('.who-mark', (l) => l.length), 1);
+    assert.match(await page.textContent('.who-item.on .who-mark'), /Tanlandi/);
+    assert.equal(await activeStep(page), 'Bemor', 'bosish o‘zi 5-qadamga o‘tkazmaydi');
+
+    // Rozilik belgilanmaguncha tugma o'chiq va sababi yozilgan.
+    assert.equal(await page.$eval('#whoNext', (b) => b.disabled), true);
+    assert.match(await page.textContent('#whoNextHint'), /rozilik/i);
+    assert.match(await page.textContent('.consent-why'), /Nega kerak/);
+
+    await page.check('#privacyOk');
+    assert.equal(await page.$eval('#whoNext', (b) => b.disabled), false);
+    assert.match(await page.textContent('#whoNextHint'), /Keyingi qadam/);
+    await page.click('#whoNext');
+    await page.waitForTimeout(300);
+    assert.equal(await activeStep(page), 'Tasdiqlash');
     await ctx.close();
   });
 
@@ -479,6 +519,7 @@ await test('xizmati bor shifokorda tanlov chiqadi; tanlangan xizmat narxda va br
     if (!b.checked) b.click();
   });
   await page.click('[data-pick="A1"]');
+  await page.click('#whoNext'); // bemor belgilanadi, «Davom etish» 5-qadamga o'tkazadi
   await page.waitForTimeout(400);
   assert.equal(await activeStep(page), 'Tasdiqlash');
 
@@ -516,6 +557,7 @@ await test('xizmat tanlanmasa asosiy qabul: serviceId yuborilmaydi, narx shifoko
     if (!b.checked) b.click();
   });
   await page.click('[data-pick="A1"]');
+  await page.click('#whoNext'); // bemor belgilanadi, «Davom etish» 5-qadamga o'tkazadi
   await page.waitForTimeout(400);
 
   assert.match(await page.textContent('.price-big'), /70\s000/);
@@ -575,6 +617,7 @@ async function walkToCheckout(page, serviceId) {
     if (!b.checked) b.click();
   });
   await page.click('[data-pick="A1"]');
+  await page.click('#whoNext'); // bemor belgilanadi, «Davom etish» 5-qadamga o'tkazadi
   await page.waitForTimeout(400);
 }
 
