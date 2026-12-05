@@ -110,6 +110,14 @@ UUID). Sayt uni o'qiydi, har analitni alohida qatorga yoyadi:
 /api/result?id=…         → natija sahifasi (/natija)
 ```
 
+Kalit — telefon **satri**. 1C eski hujjatlarni boshqa formatda ham yozgan
+(`998…`, 9 xonali, `+998 90 123 45 67`), shuning uchun `lib/results.ts`
+natijalarni raqamning hamma yozilishlari bo'yicha o'qiydi (`phoneVariants`)
+va takrorini bir marta ko'rsatadi; boshqa formatda topilsa adminga log
+ketadi. Bot (`notify-results`) o'sha kalitlardagi 30 kundan eski tarix
+haqida "yangi natija" deb yozmaydi. Bitta raqam bo'yicha tekshirish:
+`npm run check-patients -- +998… --results`.
+
 Sarlavha (`lib/results.ts` → `titleOf`) tartib bilan:
 1C bergan `AnalysisName` → `lib/panels.ts` ko'rsatkichlardan taniydi →
 bitta ko'rsatkich bo'lsa uning nomi → uchtagacha bo'lsa nomlari →
@@ -346,7 +354,7 @@ kabinet sahifalari esa bitta — til brauzerda almashtiriladi
 | `npm run seed-prices` | `seed-prices.mjs` | Tahlil narxlari |
 | `npm run link-doctor` | `link-doctor.mjs` | Shifokorni Telegram hisobiga bog'laydi |
 | `npm run import-patients` | `import-patients.mjs` | CSV dan bemor profillari |
-| `npm run check-patients` | `check-patients.mjs` | 1C shu raqamga nima yozganini ko'rsatadi |
+| `npm run check-patients` | `check-patients.mjs` | 1C shu raqamga nima yozganini ko'rsatadi (`--results` — tahlil natijalari) |
 | `npm run build-analyses` | `build-analyses.mjs` | `legacy/` dan `analyses.json` |
 | `npm run gen-cloudshell` | `gen-cloudshell-setup.mjs` | `cloudshell-setup.sh` ni qayta yasaydi |
 | `npm run migrate-slot-minutes` | `migrate-slot-minutes.mjs` | Bir martalik migratsiya |
