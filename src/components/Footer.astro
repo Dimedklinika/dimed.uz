@@ -33,7 +33,7 @@ const privacyHref = L === 'uz' ? '/maxfiylik' : `/maxfiylik?lang=${L}`;
       <span class="sep" aria-hidden="true">·</span>
       <a class="foot-link" href={privacyHref} data-t="footer.privacy">{h('footer.privacy', L)}</a>
       <span class="sep" aria-hidden="true">·</span>
-      <a class="foot-link" href={site.telegramChannel} target="_blank" rel="noopener">Telegram {site.telegramChannelName}</a>
+      <a class="foot-link nowrap" href={site.telegramChannel} target="_blank" rel="noopener">Telegram {site.telegramChannelName}</a>
     </p>
     <div class="foot-soc">
       <a href={site.telegramChannel} target="_blank" rel="noopener" aria-label={`Telegram — ${site.telegramChannelName}`} title={site.telegramChannelName}>
@@ -106,6 +106,10 @@ const privacyHref = L === 'uz' ? '/maxfiylik' : `/maxfiylik?lang=${L}`;
 
   .foot-link:hover {
     color: var(--rose);
+  }
+
+  .foot-link.nowrap {
+    white-space: nowrap;
   }
 
   .foot-soc {
