@@ -480,39 +480,51 @@ const widgetData = JSON.stringify({ departments, doctors });
 
   /**
    * Bemor ro'yxatidagi bitta qator: ism + tug'ilgan sana (yoki yo'qligi).
-   * Shifokorning yosh chekloviga tushmagan bemor darhol xiralashadi —
-   * bosib ko'rgandan keyin emas, ro'yxatning o'zidayoq ko'rinadi.
+   * Tanlangan bitta qatorda "Tanlandi ✓" yoziladi, qolganlarida hech narsa —
+   * avval har qatorda "Tanlash ›" turardi va oldindan belgilangan ramka bilan
+   * birga ikki bemor tanlangandek ko'rinardi. Shifokorning yosh chekloviga
+   * tushmagan bemor xiralashadi va tanlanmaydi.
    */
-  const patientItem = (p) => {
+  const patientItem = (p, selectedId) => {
     const fits = !p.birthDate || fitsAgeGroup(docAgeGroup(), ageOn(p.birthDate, state.date));
+    const on = fits && p.id === selectedId;
     const note = p.birthDate
       ? esc(formatBirthDate(p.birthDate, lang))
       : esc(tr('booking.birthDate.missingFor'));
-    return `<button class="who-item${p.id === state.patientId ? ' on' : ''}${fits ? '' : ' unfit'}" data-pick="${esc(p.id)}">
-      <span class="who-nm">${esc(p.name)}${fits ? `<span class="who-go">${esc(tr('booking.who.pick'))}</span>` : ''}</span>
+    return `<button type="button" role="radio" aria-checked="${on}" class="who-item${on ? ' on' : ''}${fits ? '' : ' unfit'}" data-pick="${esc(p.id)}">
+      <span class="who-nm"><span class="who-name">${esc(p.name)}</span>${
+        on ? `<span class="who-mark">${esc(tr('booking.who.selected'))}</span>` : ''
+      }</span>
       <small class="who-bd${p.birthDate ? '' : ' none'}">${note}${
         fits ? '' : ` · ${esc(ageUnfit(docAgeGroup(), lang))}`
       }</small>
     </button>`;
   };
 
+  /** Matndagi {phone} va {telegram} o'rniga havolalar (qolgani escape qilinadi). */
+  const whoHintHtml = () =>
+    esc(tr('booking.who.hint', { phone: '\u0001', telegram: '\u0002' }))
+      .replace('\u0001', `<a href="${esc(site.phoneHref)}">${esc(site.phone)}</a>`)
+      .replace(
+        '\u0002',
+        `<a href="${esc(site.telegramChannel)}" target="_blank" rel="noopener">${esc(site.telegramChannelName)}</a>`,
+      );
+
   /*
-    4-qadam — bemor ma'lumotlari. Bir telefondan butun oila foydalanadi
-    (ota-ona bolasini o'z raqami bilan yozdiradi), shuning uchun bemor
-    alohida qadamda tanlanadi: ro'yxatdan yoki yangi odam qo'shib.
-    Tug'ilgan sana majburiy (B1): yo'q bo'lsa shu yerda so'raladi va
-    bemor yozuviga saqlanadi.
-  */
-  /*
-    4-qadam — bemor ma'lumotlari. Bir telefondan butun oila foydalanadi
+    4-qadam — "Navbat kim uchun?". Bir telefondan butun oila foydalanadi
     (ota-ona bolasini o'z raqami bilan yozdiradi), shuning uchun bemor
     alohida qadamda tanlanadi: ro'yxatdan yoki yangi odam qo'shib.
 
+    Tartib: bemorni tanlash (bitta, "Tanlandi ✓") → maxfiylik siyosatiga
+    rozilik → «Davom etish». Tugma rozilik va bemor bo'lmaguncha o'chiq,
+    ostida esa nima yetishmayotgani yoki keyingi qadam nima ekani yoziladi.
+    Yangi odam formasi va tug'ilgan sana so'rovi ham shu bitta tugma bilan
+    saqlanadi — sahifada ikkinchi "davom etish" tugmasi yo'q.
+
     Bu qadamdan bemor tanlanmasdan o'tib bo'lmaydi — 5-qadam
     ("Tasdiqlash") faqat `proceed()` orqali ochiladi. Kirmagan
-    foydalanuvchi shu yerning o'zida Telegram orqali kiradi: avval
-    sahifadan haydab yuborilardi va tanlov butunlay o'tkazib
-    yuborilardi.
+    foydalanuvchi shu yerning o'zida Telegram orqali kiradi.
+    Tug'ilgan sana majburiy (B1), rozilik majburiy (B4).
   */
   async function renderPatient() {
     const data = await loadPatients();
@@ -520,9 +532,9 @@ const widgetData = JSON.stringify({ departments, doctors });
     // bo'lsa kirish oynasini ko'rsatish chalg'itadi, qayta urinish beramiz.
     if (!data) return patientsError === 'network' ? renderPatientsFailed() : renderLogin();
 
-    wBody.innerHTML = `<div class="pane-label">${esc(tr('booking.whoFor'))}</div>
-      <p class="who-hint">${esc(tr('booking.who.hint'))}</p>
-      <div class="who-list" id="whoList"><p class="slot-empty">${esc(tr('common.loading'))}</p></div>
+    wBody.innerHTML = `<div class="pane-label" id="whoTitle">${esc(tr('booking.whoFor'))}</div>
+      <p class="who-hint">${whoHintHtml()}</p>
+      <div class="who-list" id="whoList" role="radiogroup" aria-labelledby="whoTitle"><p class="slot-empty">${esc(tr('common.loading'))}</p></div>
       <button class="btn btn-ghost w-full" id="whoNew" type="button">${esc(tr('booking.who.new'))}</button>
       <div class="who-form" id="whoForm" hidden>
         <input id="w-last" type="text" placeholder="${esc(tr('booking.field.lastName'))}" autocomplete="family-name" />
@@ -530,12 +542,10 @@ const widgetData = JSON.stringify({ departments, doctors });
         <input id="w-mid" type="text" placeholder="${esc(tr('booking.field.patronymic'))}" />
         <div class="fld-label">${esc(tr('booking.birthDate'))} *</div>
         ${birthDateSelectsHtml('new', lang)}
-        <button class="btn w-full" id="whoSave" type="button">${esc(tr('booking.who.saveContinue'))}</button>
       </div>
       <div class="who-form" id="whoBirth" hidden>
         <div class="fld-label" id="whoBirthLabel"></div>
         ${birthDateSelectsHtml('fix', lang)}
-        <button class="btn w-full" id="whoBirthSave" type="button">${esc(tr('booking.who.saveContinue'))}</button>
       </div>
       <label class="consent">
         <input type="checkbox" id="privacyOk"${state.privacyAccepted ? ' checked' : ''} />
@@ -544,6 +554,8 @@ const widgetData = JSON.stringify({ departments, doctors });
         })}</span>
       </label>
       <p class="book-msg" id="whoMsg" role="status" aria-live="polite"></p>
+      <button class="btn w-full" id="whoNext" type="button" aria-describedby="whoNextHint">${esc(tr('booking.continue'))} →</button>
+      <p class="next-hint" id="whoNextHint" aria-live="polite"></p>
       <button class="back-link">${esc(tr('booking.back.time'))}</button>`;
 
     wBody.querySelector('.back-link').addEventListener('click', () => {
@@ -555,35 +567,12 @@ const widgetData = JSON.stringify({ departments, doctors });
     const form = wBody.querySelector('#whoForm');
     const birthForm = wBody.querySelector('#whoBirth');
     const newBtn = wBody.querySelector('#whoNew');
+    const nextBtn = wBody.querySelector('#whoNext');
+    const nextHint = wBody.querySelector('#whoNextHint');
+    const list = wBody.querySelector('#whoList');
     const setMsg = (text, kind = '') => {
       msg.textContent = text;
       msg.className = `book-msg${kind ? ` ${kind}` : ''}`;
-    };
-
-    const openForm = () => {
-      form.hidden = false;
-      birthForm.hidden = true;
-      newBtn.hidden = true;
-      wBody.querySelector('#w-last').focus();
-    };
-
-    const privacyBox = wBody.querySelector('#privacyOk');
-    privacyBox.addEventListener('change', () => {
-      state.privacyAccepted = privacyBox.checked;
-      try {
-        localStorage.setItem(PRIVACY_KEY, privacyBox.checked ? '1' : '0');
-      } catch {
-        /* xotira yopiq bo'lsa ham joriy bronda ishlaydi */
-      }
-      if (privacyBox.checked) setMsg('');
-    });
-
-    /** Rozilik bo'lmasa davom etilmaydi (B4). */
-    const privacyOk = () => {
-      if (state.privacyAccepted) return true;
-      setMsg(tr('booking.privacy.required'), 'error');
-      privacyBox.focus();
-      return false;
     };
 
     /*
@@ -593,6 +582,69 @@ const widgetData = JSON.stringify({ departments, doctors });
     */
     const fitsDoctor = (patient) =>
       fitsAgeGroup(docAgeGroup(), patient.birthDate ? ageOn(patient.birthDate, state.date) : null);
+    // Tug'ilgan sanasi yo'q bemor ham tanlanadi — sana keyin shu yerda so'raladi.
+    const selectable = (p) => !p.birthDate || fitsDoctor(p);
+
+    /*
+      Qadam holati: 'pick' — ro'yxatdan tanlash, 'new' — yangi odam
+      formasi, 'birth' — tanlangan bemorning tug'ilgan sanasi so'ralmoqda.
+      Oldindan tanlangan (oxirgi marta tanlangan yoki yagona) bemor
+      shifokorga mos bo'lsagina belgilanib turadi.
+    */
+    let mode = 'pick';
+    const preselected = data.patients.find((p) => p.id === state.patientId);
+    let selected = preselected && selectable(preselected) ? preselected : null;
+
+    const privacyBox = wBody.querySelector('#privacyOk');
+
+    /** «Davom etish» holati va uning ostidagi izoh: nima yetishmaydi yoki keyingi qadam nima. */
+    const refreshNext = () => {
+      const needPatient = mode === 'pick' && !selected;
+      nextBtn.disabled = needPatient;
+      nextHint.textContent = needPatient ? tr('booking.next.needPatient') : tr('booking.next.ready');
+      nextHint.classList.toggle('ready', !nextBtn.disabled);
+    };
+
+    const paintList = () => {
+      list.innerHTML = data.patients.map((p) => patientItem(p, mode === 'new' ? null : selected?.id)).join('');
+      list.querySelectorAll('[data-pick]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const found = data.patients.find((p) => p.id === b.dataset.pick);
+          if (found) choose(found);
+        }),
+      );
+    };
+
+    const openForm = () => {
+      mode = 'new';
+      selected = null;
+      form.hidden = false;
+      birthForm.hidden = true;
+      newBtn.hidden = true;
+      setMsg('');
+      if (data.patients.length) paintList();
+      refreshNext();
+      wBody.querySelector('#w-last').focus();
+    };
+
+    privacyBox.addEventListener('change', () => {
+      state.privacyAccepted = privacyBox.checked;
+      try {
+        localStorage.setItem(PRIVACY_KEY, privacyBox.checked ? '1' : '0');
+      } catch {
+        /* xotira yopiq bo'lsa ham joriy bronda ishlaydi */
+      }
+      if (privacyBox.checked) setMsg('');
+      refreshNext();
+    });
+
+    /** Rozilik bo'lmasa davom etilmaydi (B4) — tugma o'chiq, bu esa qo'shimcha himoya. */
+    const privacyOk = () => {
+      if (state.privacyAccepted) return true;
+      setMsg(tr('booking.privacy.required'), 'error');
+      privacyBox.focus();
+      return false;
+    };
 
     const proceed = (patient) => {
       if (!privacyOk()) return;
@@ -611,35 +663,41 @@ const widgetData = JSON.stringify({ departments, doctors });
     };
 
     /*
-      Bemorda tug'ilgan sana bo'lmasa (eski yozuv yoki 1C'da bo'sh) —
-      davom etishdan oldin shu yerda so'raladi.
+      Ro'yxatdan bosilganda faqat belgilanadi ("Tanlandi ✓") — keyingi qadamga
+      «Davom etish» olib o'tadi. Tug'ilgan sanasi yo'q bemor (eski yozuv yoki
+      1C da bo'sh) uchun sana shu yerda so'raladi.
     */
-    let fixing = null;
     const choose = (patient) => {
-      if (patient.birthDate) return proceed(patient);
-      fixing = patient;
+      if (!selectable(patient)) {
+        setMsg(ageRejected(docAgeGroup(), lang), 'error');
+        return;
+      }
+      selected = patient;
       form.hidden = true;
       newBtn.hidden = false;
-      birthForm.hidden = false;
-      wBody.querySelector('#whoBirthLabel').textContent = `${patient.name} — ${tr('booking.birthDate')} *`;
-      setMsg(tr('booking.birthDate.missingFor'));
-      wBody.querySelectorAll('.who-item').forEach((b) => b.classList.toggle('on', b.dataset.pick === patient.id));
-      birthForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      if (patient.birthDate) {
+        mode = 'pick';
+        birthForm.hidden = true;
+        setMsg('');
+      } else {
+        mode = 'birth';
+        birthForm.hidden = false;
+        wBody.querySelector('#whoBirthLabel').textContent = `${patient.name} — ${tr('booking.birthDate')} *`;
+        setMsg(tr('booking.birthDate.missingFor'));
+        birthForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      paintList();
+      list.querySelector(`[data-pick="${CSS.escape(patient.id)}"]`)?.focus();
+      refreshNext();
     };
 
     if (!data.patients.length) {
-      wBody.querySelector('#whoList').innerHTML =
-        `<p class="slot-empty">${esc(tr('booking.who.notFound'))}</p>`;
+      list.innerHTML = `<p class="slot-empty">${esc(tr('booking.who.notFound'))}</p>`;
       newBtn.hidden = true;
       form.hidden = false;
+      mode = 'new';
     } else {
-      wBody.querySelector('#whoList').innerHTML = data.patients.map(patientItem).join('');
-      wBody.querySelectorAll('[data-pick]').forEach((b) =>
-        b.addEventListener('click', () => {
-          const found = data.patients.find((p) => p.id === b.dataset.pick);
-          if (found) choose(found);
-        }),
-      );
+      paintList();
     }
 
     newBtn.addEventListener('click', openForm);
@@ -652,7 +710,8 @@ const widgetData = JSON.stringify({ departments, doctors });
         body: JSON.stringify(body),
       });
 
-    wBody.querySelector('#whoSave').addEventListener('click', async () => {
+    /** Yangi odamni saqlab, davom etadi. */
+    const saveNew = async () => {
       const lastName = wBody.querySelector('#w-last').value.trim();
       const firstName = wBody.querySelector('#w-first').value.trim();
       const patronymic = wBody.querySelector('#w-mid').value.trim();
@@ -665,37 +724,46 @@ const widgetData = JSON.stringify({ departments, doctors });
       if (!fitsDoctor({ birthDate })) return setMsg(ageRejected(docAgeGroup(), lang), 'error');
 
       setMsg(tr('booking.saving'));
-      try {
-        const res = await post({ action: 'add', firstName, lastName, patronymic, birthDate });
-        const body = await res.json();
-        if (!res.ok) return setMsg(body.error ?? tr('booking.saveFailed'), 'error');
-        patients.patients.push(body.patient);
-        proceed(body.patient);
-      } catch {
-        setMsg(tr('common.error.network'), 'error');
-      }
-    });
+      const res = await post({ action: 'add', firstName, lastName, patronymic, birthDate });
+      const body = await res.json();
+      if (!res.ok) return setMsg(body.error ?? tr('booking.saveFailed'), 'error');
+      patients.patients.push(body.patient);
+      proceed(body.patient);
+    };
 
-    wBody.querySelector('#whoBirthSave').addEventListener('click', async () => {
-      if (!fixing) return;
+    /** Tanlangan bemorning tug'ilgan sanasini saqlab, davom etadi. */
+    const saveBirth = async () => {
       const birthDate = readBirthDate(birthForm, 'fix');
       if (!birthDate) return setMsg(tr('booking.birthDate.required'), 'error');
       if (!privacyOk()) return;
       if (!fitsDoctor({ birthDate })) return setMsg(ageRejected(docAgeGroup(), lang), 'error');
 
       setMsg(tr('booking.saving'));
+      const res = await post({ action: 'birthDate', id: selected.id, birthDate });
+      const body = await res.json();
+      if (!res.ok) return setMsg(body.error ?? tr('booking.saveFailed'), 'error');
+      // Ro'yxatdagi yozuv ham yangilanadi — orqaga qaytilsa sana turadi.
+      const at = patients.patients.findIndex((p) => p.id === selected.id);
+      if (at !== -1) patients.patients[at] = body.patient;
+      proceed(body.patient);
+    };
+
+    nextBtn.addEventListener('click', async () => {
+      if (nextBtn.disabled) return;
+      if (mode === 'pick' && selected && !selected.birthDate) return choose(selected);
+      nextBtn.disabled = true;
       try {
-        const res = await post({ action: 'birthDate', id: fixing.id, birthDate });
-        const body = await res.json();
-        if (!res.ok) return setMsg(body.error ?? tr('booking.saveFailed'), 'error');
-        // Ro'yxatdagi yozuv ham yangilanadi — orqaga qaytilsa sana turadi.
-        const at = patients.patients.findIndex((p) => p.id === fixing.id);
-        if (at !== -1) patients.patients[at] = body.patient;
-        proceed(body.patient);
+        if (mode === 'new') await saveNew();
+        else if (mode === 'birth') await saveBirth();
+        else if (selected) proceed(selected);
       } catch {
         setMsg(tr('common.error.network'), 'error');
+      } finally {
+        if (nextBtn.isConnected) refreshNext();
       }
     });
+
+    refreshNext();
   }
 
   /** Bemor ro'yxatini olib bo'lmadi (kirish emas, ulanish muammosi). */
@@ -1776,11 +1844,21 @@ const widgetData = JSON.stringify({ departments, doctors });
     gap: 8px;
   }
 
-  .widget :global(.who-go) {
+  /* Faqat tanlangan qatorda: "Tanlandi ✓" */
+  .widget :global(.who-mark) {
     flex: none;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
+    color: #fff;
+    background: var(--leaf);
+    border-radius: 999px;
+    padding: 2px 8px;
+  }
+
+  .widget :global(.who-hint a) {
     color: var(--rose);
+    font-weight: 650;
+    white-space: nowrap;
   }
 
   .widget :global(.who-item:hover) {
@@ -1789,8 +1867,14 @@ const widgetData = JSON.stringify({ departments, doctors });
 
   .widget :global(.who-item.on) {
     border-color: var(--leaf);
+    box-shadow: 0 0 0 1px var(--leaf);
     background: color-mix(in srgb, var(--leaf) 10%, var(--card));
     font-weight: 650;
+  }
+
+  .widget :global(.who-item:focus-visible) {
+    outline: 2px solid var(--leaf);
+    outline-offset: 2px;
   }
 
   .widget :global(.who-bd) {
@@ -1846,6 +1930,27 @@ const widgetData = JSON.stringify({ departments, doctors });
     font-size: 13px;
     line-height: 1.45;
     cursor: pointer;
+  }
+
+  /* «Davom etish» ostida: nima yetishmaydi yoki keyingi qadam */
+  .widget :global(.next-hint) {
+    margin-top: 8px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .widget :global(.next-hint.ready) {
+    color: var(--leaf);
+    font-weight: 600;
+  }
+
+  .widget :global(#whoNext:disabled) {
+    background: var(--busy);
+    color: var(--muted);
+    box-shadow: none;
+    opacity: 1;
   }
 
   .widget :global(.consent input) {

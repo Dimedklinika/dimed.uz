@@ -265,14 +265,25 @@ export const messages = {
   'booking.step.patient': { uz: 'Bemor', ru: 'Пациент', en: 'Patient' },
   'booking.step.confirm': { uz: 'Tasdiqlash', ru: 'Подтверждение', en: 'Confirm' },
   'booking.whoFor': { uz: 'Navbat kim uchun?', ru: 'Для кого запись?', en: 'Who is the appointment for?' },
+  // {phone} va {telegram} o'rniga havolalar qo'yiladi (BookingWidget).
   'booking.who.hint': {
-    uz: 'Ro‘yxatdan navbat olinadigan odamni bosing — keyingi qadamga o‘tiladi. Ro‘yxatda yo‘q bo‘lsa, «Boshqa odam» tugmasini bosing.',
-    ru: 'Нажмите на человека, для которого нужна запись, — откроется следующий шаг. Нет в списке — нажмите «Другой человек».',
-    en: 'Tap the person the appointment is for to continue. Not in the list? Tap “Someone else”.',
+    uz: 'Navbat va tahlil natijalari tanlangan bemor nomiga yoziladi. Ism yoki tugʻilgan sana xato boʻlsa, klinikaga qoʻngʻiroq qiling: {phone} yoki Telegram orqali yozing: {telegram}.',
+    ru: 'Запись и результаты анализов оформляются на имя выбранного пациента. Если имя или дата рождения указаны неверно, позвоните в клинику: {phone} или напишите в Telegram: {telegram}.',
+    en: 'The appointment and test results are registered in the selected patient’s name. If the name or date of birth is wrong, call the clinic on {phone} or message us on Telegram: {telegram}.',
   },
-  'booking.who.pick': { uz: 'Tanlash ›', ru: 'Выбрать ›', en: 'Select ›' },
+  'booking.who.selected': { uz: 'Tanlandi ✓', ru: 'Выбрано ✓', en: 'Selected ✓' },
+  'booking.continue': { uz: 'Davom etish', ru: 'Продолжить', en: 'Continue' },
+  'booking.next.needPatient': {
+    uz: 'Roʻyxatdan bemorni tanlang yoki «Boshqa odam» tugmasi bilan qoʻshing.',
+    ru: 'Выберите пациента из списка или добавьте кнопкой «Другой человек».',
+    en: 'Choose a patient from the list or add one with “Someone else”.',
+  },
+  'booking.next.ready': {
+    uz: 'Keyingi qadam — 5. Tasdiqlash: narx, sana va vaqtni tekshirib, navbatni tasdiqlaysiz.',
+    ru: 'Далее — шаг 5, «Подтверждение»: проверите цену, дату и время и подтвердите запись.',
+    en: 'Next — step 5, Confirm: check the price, date and time, then confirm the booking.',
+  },
   'booking.who.new': { uz: '+ Boshqa odam', ru: '+ Другой человек', en: '+ Someone else' },
-  'booking.who.saveContinue': { uz: 'Saqlash va davom etish', ru: 'Сохранить и продолжить', en: 'Save and continue' },
   'booking.who.notFound': {
     uz: 'Klinikada yozuvingiz topilmadi — ism-familiyangizni kiriting.',
     ru: 'Вашей записи в клинике не найдено — введите фамилию и имя.',
