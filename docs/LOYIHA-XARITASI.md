@@ -72,6 +72,14 @@ kodni yuboradi, sayt esa nonce'ni poll qilib telefonni oldindan to'ldiradi
 va kod maydonini ochadi (`lib/login.ts`). Kod baribir kiritiladi —
 xavfsizlik chegarasi o'sha.
 
+Bron vidjetida kirilsa, tanlov (shifokor, kun, vaqt, xizmat) yo'qolmaydi:
+sayt uni `auth-start` ga `next` sifatida beradi (`/?bron=…&kun=…&vaqt=…`),
+bot «Saytga kirish» havolasini `/kirish?next=…#p=…&c=…` qilib yuboradi —
+havola Telegram ichidagi brauzerda ochilsa ham bemor kirgach to'g'ridan
+«Navbat kim uchun?» qadamiga qaytadi. Zaxira — sessionStorage/localStorage
+(30 daqiqa, try/catch): sahifa qayta yuklansa ham tanlov tiklanadi
+(`src/lib/booking-draft.ts`). Ism va telefon bu yerga yozilmaydi.
+
 Kodni taxmin qilishga qarshi uch qatlam: bitta kodga urinishlar soni,
 bitta raqamga soatiga so'rovlar, IP bo'yicha cheklov
 (`lib/rate-limit.ts` → `dimed_rate_limits`, TTL bilan o'zi o'chadi).

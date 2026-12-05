@@ -369,6 +369,11 @@ export const messages = {
     ru: 'Войдите через Telegram, чтобы мы знали, для кого запись — без пароля.',
     en: 'Sign in with Telegram so we know who the appointment is for — no password needed.',
   },
+  'booking.login.kept': {
+    uz: '✓ Tanlovingiz saqlanadi ({doctor}, {when}) — kirgach shu yerdan davom etasiz.',
+    ru: '✓ Ваш выбор сохранится ({doctor}, {when}) — после входа продолжите с этого шага.',
+    en: '✓ Your choice is kept ({doctor}, {when}) — after signing in you continue from here.',
+  },
   'booking.login.botStep': { uz: 'Botga /start yuboring va 6 xonali kodni oling', ru: 'Отправьте боту /start и получите 6-значный код', en: 'Send /start to the bot and get the 6-digit code' },
   'booking.login.botBtn': { uz: 'Botni ochish', ru: 'Открыть бота', en: 'Open the bot' },
   'booking.login.phone': { uz: 'Telefon raqamingiz', ru: 'Ваш номер телефона', en: 'Your phone number' },

@@ -12,7 +12,7 @@ import { mergeIndividualProfile } from './lib/patients.ts';
 import { handleRatingCallback, handleRatingComment, type CallbackQuery } from './lib/ratings.ts';
 import { json } from './lib/http.ts';
 import { parsePhone, COUNTRY_CODE } from './lib/phone.ts';
-import { loginNonceFromStart, markLoginReady, LOGIN_TTL_SECONDS } from './lib/login.ts';
+import { loginNonceFromStart, markLoginReady, cleanNextPath, LOGIN_TTL_SECONDS } from './lib/login.ts';
 
 const OTP_TTL_SECONDS = 5 * 60;
 
@@ -141,8 +141,9 @@ export default async (request: Request, _context: Context): Promise<Response> =>
       const phone = user?.contact_verified_at ? user.phone : undefined;
 
       if (phone) {
-        if (nonce) await markLoginReady(nonce, phone, String(message.chat.id));
-        await sendOtp(message.chat.id, phone, lang, siteOrigin(request));
+        // Sayt bergan qaytish manzili (bron tanlovi) — "Saytga kirish" havolasiga.
+        const next = nonce ? await markLoginReady(nonce, phone, String(message.chat.id)) : undefined;
+        await sendOtp(message.chat.id, phone, lang, siteOrigin(request), next);
       } else {
         // Telefon hali yo'q: nonce'ni eslab qolamiz — kontakt kelgach
         // shu kirish sessiyasi "ready" bo'ladi.
@@ -308,8 +309,9 @@ async function handleContact(
     | undefined;
   const pendingNonce = old?.pending_login_nonce;
   const pendingAt = Number(old?.pending_login_at ?? 0);
+  let next: string | undefined;
   if (pendingNonce && Math.floor(Date.now() / 1000) - pendingAt < LOGIN_TTL_SECONDS) {
-    await markLoginReady(pendingNonce, phone, String(chatId));
+    next = await markLoginReady(pendingNonce, phone, String(chatId));
   }
 
   /*
@@ -322,7 +324,7 @@ async function handleContact(
   );
 
   const savedLang = old?.lang;
-  await sendOtp(chatId, phone, isLang(savedLang) ? savedLang : fallbackLang, origin);
+  await sendOtp(chatId, phone, isLang(savedLang) ? savedLang : fallbackLang, origin, next);
 }
 
 /**
@@ -336,8 +338,19 @@ async function handleContact(
  * uni o'qib tasdiqlaydi va manzildan olib tashlaydi. Kod baribir bir
  * martalik va 5 daqiqa amal qiladi — havola ham shunday: ulashilsa ham
  * ishlatilgach yaroqsiz.
+ *
+ * `next` — saytdagi "Kodni olish" bosilgan sahifa (masalan, bron vidjetida
+ * tanlangan shifokor va vaqt). Havola Telegram ichidagi brauzerda ochilsa,
+ * u yerda oldingi sahifaning xotirasi bo'lmaydi — shuning uchun tanlov
+ * `?next=` bilan olib boriladi va kirgach bemor o'sha qadamga qaytadi.
  */
-async function sendOtp(chatId: number, phone: string, lang: Lang, origin: string): Promise<void> {
+async function sendOtp(
+  chatId: number,
+  phone: string,
+  lang: Lang,
+  origin: string,
+  next?: string,
+): Promise<void> {
   const code = generateOtp();
   await db.send(
     new PutCommand({
@@ -353,7 +366,8 @@ async function sendOtp(chatId: number, phone: string, lang: Lang, origin: string
   );
 
   const digits = phone.replace(/\D/g, '');
-  const link = `${origin}/kirish#p=${digits}&c=${code}`;
+  const back = cleanNextPath(next);
+  const link = `${origin}/kirish${back ? `?next=${encodeURIComponent(back)}` : ''}#p=${digits}&c=${code}`;
 
   // <code> — Telegram'da bosilsa nusxalanadi.
   await sendMessage(chatId, botText('login.code', lang, { code }), {

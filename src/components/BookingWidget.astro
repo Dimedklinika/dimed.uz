@@ -59,6 +59,14 @@ const widgetData = JSON.stringify({ departments, doctors });
   import { site } from '../data/site';
   import { parsePhone, formatPhone } from '../lib/phone';
   import { setupCodeFlow } from '../lib/login-flow';
+  import {
+    saveDraft,
+    readDraft,
+    clearDraft,
+    draftFromQuery,
+    draftToQuery,
+    stripDraftQuery,
+  } from '../lib/booking-draft';
   import { applyMediaOverrides } from '../lib/site-content';
 
   const { departments, doctors } = JSON.parse(document.getElementById('widgetData').textContent);
@@ -187,6 +195,14 @@ const widgetData = JSON.stringify({ departments, doctors });
     serviceId: 'main',
     patientId: null, patientName: null, patientBirthDate: null, privacyAccepted: readPrivacy() };
 
+  /** Kirish paytida saqlanadigan tanlov — faqat shifokor, kun, vaqt va xizmat. */
+  const currentDraft = () => ({
+    docId: state.doc?.id ?? '',
+    date: state.date,
+    time: state.time,
+    serviceId: state.serviceId,
+  });
+
   /*
     Xizmat: shifokorning asosiy qabuli ('main', narxi `doc.price`) yoki
     admin qo'shgan xizmatlardan biri (massaj, UZI, qayta ko'rik ...).
@@ -277,6 +293,8 @@ const widgetData = JSON.stringify({ departments, doctors });
 
   function setStep(n) {
     state.step = n;
+    // Bemor orqaga qaytib boshqa shifokor/vaqt tanlasa, eski saqlangan tanlov tiklanmasin.
+    if (n < 4) clearDraft();
     stepPills.forEach((p, i) => {
       p.classList.toggle('on', i + 1 === n);
       p.classList.toggle('done', i + 1 < n);
@@ -531,6 +549,8 @@ const widgetData = JSON.stringify({ departments, doctors });
     // Kirmagan bo'lsa — shu qadamning o'zida kirish; ulanish uzilgan
     // bo'lsa kirish oynasini ko'rsatish chalg'itadi, qayta urinish beramiz.
     if (!data) return patientsError === 'network' ? renderPatientsFailed() : renderLogin();
+    // Kirilgan — kirish uchun saqlangan tanlov endi kerak emas (lib/booking-draft).
+    clearDraft();
 
     wBody.innerHTML = `<div class="pane-label" id="whoTitle">${esc(tr('booking.whoFor'))}</div>
       <p class="who-hint">${whoHintHtml()}</p>
@@ -793,8 +813,16 @@ const widgetData = JSON.stringify({ departments, doctors });
     o'sha zahoti shu qadamda ochiladi.
   */
   function renderLogin() {
+    /*
+      Tanlov kirish davomida yo'qolmasin: Telegram'ga o'tib qaytganda sahifa
+      qayta yuklanishi yoki botdagi "Saytga kirish" Telegram ichidagi boshqa
+      brauzerda ochilishi mumkin. Shuning uchun tanlov xotiraga yoziladi va
+      bot havolasiga `next` sifatida qo'shiladi (lib/booking-draft.ts).
+    */
+    saveDraft(currentDraft());
     wBody.innerHTML = `<div class="pane-label">${esc(tr('booking.login.title'))}</div>
       <p class="login-lede">${esc(tr('booking.login.lede'))}</p>
+      <p class="login-kept">${esc(tr('booking.login.kept', { doctor: state.doc.name, when: `${state.dateLabel ?? state.date} · ${state.time}` }))}</p>
       <ol class="login-steps">
         <li>
           <b>${esc(tr('signin.page.step1new'))}</b>
@@ -836,6 +864,7 @@ const widgetData = JSON.stringify({ departments, doctors });
       phone,
       codeFocus: () => code.focus(),
       onStart: () => wBody.querySelector('#wStepTwo').classList.remove('locked'),
+      next: () => `${location.pathname}?${draftToQuery(currentDraft())}`,
       text: {
         opening: tr('signin.page.opening'),
         waiting: tr('signin.page.waiting'),
@@ -1081,6 +1110,8 @@ const widgetData = JSON.stringify({ departments, doctors });
           return;
         }
 
+        // Navbat olindi — kirish uchun saqlangan tanlov qolmasin.
+        clearDraft();
         if (data.redirectUrl) {
           window.location.href = data.redirectUrl;
           return;
@@ -1103,7 +1134,7 @@ const widgetData = JSON.stringify({ departments, doctors });
     keyin serverdagi ro'yxatga almashamiz — bosqich 1/2 da bo'lsak,
     yangilangan ro'yxat qayta chiziladi.
   */
-  (async () => {
+  const docsReady = (async () => {
     try {
       const res = await fetch('/api/doctors');
       if (!res.ok) return;
@@ -1174,6 +1205,57 @@ const widgetData = JSON.stringify({ departments, doctors });
       /* server yetib bo'lmasa — statik ro'yxat qoladi */
     }
   })();
+
+  /*
+    Kirishdan qaytgach tanlovni tiklash (lib/booking-draft.ts). Manba:
+    manzildagi `?bron=…` (botdagi "Saytga kirish" → /kirish?next=… orqali)
+    yoki shu brauzer xotirasi (sahifa qayta yuklangan bo'lsa). Jonli
+    shifokor ro'yxatini kutamiz: xizmatlar, narx va ish kunlari o'shanda.
+
+    Kun o'tib ketgan yoki ish kuni bo'lmasa — 3-qadam (kun va vaqtni qayta
+    tanlaydi), aks holda to'g'ridan 4-qadam ("Navbat kim uchun?"). Vaqt band
+    bo'lib qolgan bo'lsa, bron paytida server aytadi va yangi vaqtlar chiqadi.
+  */
+  function restoreDraft() {
+    let draft = null;
+    try {
+      draft = draftFromQuery(location.search);
+      if (location.search.includes('bron=')) {
+        // Manzil toza qolsin: yangilansa ham, ulashilsa ham bron parametrlari ketmasin.
+        history.replaceState(history.state, '', location.pathname + stripDraftQuery(location.search) + location.hash);
+      }
+    } catch {
+      draft = null;
+    }
+    if (!draft) draft = readDraft();
+    if (!draft) return;
+    // Bemor kutish paytida o'zi tanlashni boshlagan bo'lsa — unga xalaqit bermaymiz.
+    if (state.step > 1) return;
+    const doc = docById(draft.docId);
+    if (!doc) {
+      clearDraft();
+      return;
+    }
+
+    state.deptId = doc.deptId;
+    state.doc = doc;
+    state.booked = null;
+    state.serviceId = servicesOf(doc).some((x) => x.id === draft.serviceId) ? draft.serviceId : 'main';
+    const day = draft.date ? nextDays(doc).find((x) => x.ok && dstr(x.date) === draft.date) : null;
+    let timeOk = false;
+    if (day && draft.time) {
+      const [hh, mm] = draft.time.split(':').map(Number);
+      const at = new Date(day.date);
+      at.setHours(hh, mm, 0, 0);
+      timeOk = at.getTime() > Date.now();
+    }
+    state.date = day ? draft.date : null;
+    state.dateLabel = day ? dlabel(day.date) : null;
+    state.time = timeOk ? draft.time : null;
+    setStep(state.time ? 4 : 3);
+    document.getElementById('navbat-widget')?.scrollIntoView({ block: 'center' });
+  }
+  void docsReady.then(restoreDraft);
 
   /*
     Bo'lim/shifokor kartalaridagi "Navbat olish" tugmalari. Kartalar
@@ -2001,6 +2083,17 @@ const widgetData = JSON.stringify({ departments, doctors });
     font-size: 13.5px;
     line-height: 1.5;
     color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  /* "Tanlovingiz saqlanadi" — kirish paytida shifokor va vaqt yo'qolmasligi. */
+  .widget :global(.login-kept) {
+    font-size: 13px;
+    line-height: 1.45;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: var(--leaf-soft);
+    border: 1px solid var(--card-brd);
     margin-bottom: 16px;
   }
 

@@ -8,6 +8,8 @@ import { json, error } from './lib/http.ts';
  * "Kodni olish" kirish oqimi (A-auth UX).
  *
  *   POST /api/auth-start          — yangi nonce ochadi, bot havolasini beradi
+ *                                   (ixtiyoriy body: { next: "/?bron=…" } —
+ *                                   kirgach qaytiladigan sahifa, lib/login.ts)
  *   GET  /api/auth-start?nonce=…  — holatni qaytaradi (poll): pending | ready
  *
  * Bot `/start kirish_<nonce>` ni ko'rib telefonni sessiyaga yozadi va
@@ -37,7 +39,17 @@ async function start(request: Request): Promise<Response> {
   const limit = await hitLimit(`kod-olish#${clientIp(request)}`, MAX_START_PER_IP, WINDOW_SECONDS);
   if (!limit.ok) return tooMany(limit.retryAfter);
 
-  const session = await createLoginSession();
+  /*
+    Body ixtiyoriy: eski sahifalar bo'sh POST yuboradi. `next` faqat
+    shu saytdagi yo'l bo'lsa saqlanadi (cleanNextPath), qolgani tashlanadi.
+  */
+  let next: unknown;
+  try {
+    next = ((await request.json()) as { next?: unknown } | null)?.next;
+  } catch {
+    next = undefined;
+  }
+  const session = await createLoginSession(typeof next === 'string' ? next : undefined);
   const deepLink = `https://t.me/${BOT_USERNAME}?start=${LOGIN_PREFIX}${session.nonce}`;
   return json({ nonce: session.nonce, deepLink }, 200, { 'cache-control': 'no-store' });
 }

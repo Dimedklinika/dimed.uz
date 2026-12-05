@@ -197,6 +197,12 @@ const uz = (key: Parameters<typeof t>[0]) => t(key, 'uz');
 
       if (res.ok) {
         setMsg(tr('signin.page.welcome'), 'ok');
+        /*
+          Bron vidjetidan kelgan bo'lsa (`next` da tanlangan shifokor va vaqt
+          — `?bron=`), "Kim kirmoqda?" bu yerda so'ralmaydi: vidjetning o'zida
+          "Navbat kim uchun?" qadami bor, bemor ikki marta tanlamasin.
+        */
+        if (bookingNext()) return go();
         await askWho();
         return;
       }
@@ -228,6 +234,8 @@ const uz = (key: Parameters<typeof t>[0]) => t(key, 'uz');
     phone: phoneInput,
     codeFocus: () => codeInput.focus(),
     onStart: () => stepTwo.classList.remove('locked'),
+    // `?next=` bo'lsa, botdagi "Saytga kirish" havolasi ham shu yerga qaytaradi.
+    next: () => new URLSearchParams(location.search).get('next'),
     text: {
       opening: tr('signin.page.opening'),
       waiting: tr('signin.page.waiting'),
@@ -242,6 +250,15 @@ const uz = (key: Parameters<typeof t>[0]) => t(key, 'uz');
   type Patient = { id: string; name: string; source: '1c' | 'local' };
 
   const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  /** `next` bron vidjetidagi tanlovga qaytaradimi (BookingWidget: `?bron=`). */
+  function bookingNext(): boolean {
+    const next = new URLSearchParams(location.search).get('next') ?? '';
+    try {
+      return new URL(next, location.origin).searchParams.has('bron');
+    } catch {
+      return false;
+    }
+  }
   const go = (): void => {
     // Header'dagi "kim kirgan" keshi (C1) eskirmasin.
     try {

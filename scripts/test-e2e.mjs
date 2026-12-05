@@ -437,6 +437,138 @@ await test('buzuq kirish havolasi hech narsa yubormaydi, oddiy kirish oynasi qol
   await ctx.close();
 });
 
+console.log('\nKirishdan keyin bron tanlovi tiklanadi (Telegram ichidagi brauzer):');
+
+const tomorrowKey = (() => {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return dayKey(d);
+})();
+const bronQuery = `bron=ashurov&kun=${tomorrowKey}&vaqt=10%3A00`;
+
+await test('kirish oynasi tanlov saqlanishini aytadi va «Kodni olish» next yuboradi', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 900 }, isMobile: true });
+  await mockApi(ctx, { signedIn: false });
+  let startBody = null;
+  await ctx.route('**/api/auth-start**', (route) => {
+    if (route.request().method() === 'POST') {
+      startBody = JSON.parse(route.request().postData() ?? 'null');
+      return route.fulfill({
+        status: 200, contentType: 'application/json',
+        body: JSON.stringify({ nonce: 'n'.repeat(24), deepLink: 'about:blank' }),
+      });
+    }
+    return route.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"pending"}' });
+  });
+  const page = await ctx.newPage();
+  const jsErrors = [];
+  page.on('pageerror', (e) => jsErrors.push(e.message));
+  await walkToPatientStep(page);
+
+  assert.match(await page.textContent('.login-kept'), /Tanlovingiz saqlanadi \(Ashurov Tursunali, .+ · 09:00\)/);
+  await page.click('#wGetCode');
+  await page.waitForTimeout(400);
+  assert.ok(startBody?.next, 'auth-start ga qaytish manzili yuborilishi kerak');
+  const next = new URL(startBody.next, base);
+  assert.equal(next.pathname, '/');
+  assert.equal(next.searchParams.get('bron'), 'ashurov');
+  assert.equal(next.searchParams.get('vaqt'), '09:00');
+  assert.match(next.searchParams.get('kun'), /^\d{4}-\d{2}-\d{2}$/);
+  assert.deepEqual(jsErrors, []);
+  await ctx.close();
+});
+
+await test('sahifa qayta yuklansa ham (Telegram\'ga o\'tib qaytganda) tanlov joyida', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 900 }, isMobile: true });
+  await mockApi(ctx, { signedIn: false });
+  const page = await ctx.newPage();
+  await walkToPatientStep(page);
+  // Bugungi 09:00 sinov vaqtida o'tib ketgan bo'lishi mumkin — ertangi kun tanlanadi.
+  await page.click('#wSteps .step-pill[data-step="3"]');
+  await page.click(`.date-pill[data-d="${tomorrowKey}"]`);
+  await page.waitForTimeout(300);
+  await page.click('.slot-btn[data-t="10:00"]');
+  await page.waitForTimeout(400);
+  assert.equal(await page.isVisible('#wLogin'), true);
+
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForTimeout(500);
+  assert.equal(await activeStep(page), 'Bemor', 'qayta yuklangach yana 4-qadam');
+  assert.equal(await page.isVisible('#wLogin'), true);
+  assert.match(await page.textContent('.login-kept'), /Ashurov Tursunali, .+ · 10:00/);
+  await ctx.close();
+});
+
+for (const vp of [
+  { name: 'mobil', width: 375, height: 900, isMobile: true },
+  { name: 'desktop', width: 1280, height: 900, isMobile: false },
+]) {
+  await test(`${vp.name}: /?bron=… havolasi kirgan bemorni to'g'ri 4-qadamga olib keladi`, async () => {
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.isMobile });
+    await mockApi(ctx, { signedIn: true });
+    const page = await ctx.newPage();
+    const jsErrors = [];
+    page.on('pageerror', (e) => jsErrors.push(e.message));
+    await page.goto(`${base}/?${bronQuery}`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(600);
+
+    assert.equal(await activeStep(page), 'Bemor', 'shifokor va vaqt tiklanib 4-qadam ochiladi');
+    assert.equal(await page.isVisible('#whoList'), true, 'kirgan — bemor ro‘yxati');
+    assert.equal(new URL(page.url()).search, '', 'manzil tozalanadi');
+    const box = await page.$eval('#navbat-widget', (w) => {
+      const r = w.getBoundingClientRect();
+      return { top: r.top, bottom: r.bottom, vh: innerHeight };
+    });
+    assert.ok(box.top < box.vh && box.bottom > 0, 'vidjet ekranda ko‘rinadi');
+
+    await page.$eval('#privacyOk', (b) => {
+      if (!b.checked) b.click();
+    });
+    await page.click('[data-pick="A1"]');
+    await page.click('#whoNext');
+    await page.waitForTimeout(400);
+    assert.equal(await activeStep(page), 'Tasdiqlash');
+    booked = null;
+    await page.click('#wBook');
+    await page.waitForTimeout(400);
+    assert.equal(booked?.doctor, 'ashurov');
+    assert.equal(booked?.date, tomorrowKey);
+    assert.equal(booked?.time, '10:00');
+    assert.deepEqual(jsErrors, []);
+    await ctx.close();
+  });
+}
+
+await test('o\'tib ketgan kun yoki noma\'lum shifokor: vaqt tanlash yoki boshidan', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await mockApi(ctx, { signedIn: true });
+  const page = await ctx.newPage();
+  await page.goto(`${base}/?bron=ashurov&kun=2020-01-01&vaqt=10%3A00`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(600);
+  assert.equal(await activeStep(page), 'Vaqt', 'eski kun — vaqtni qayta tanlaydi');
+
+  await page.goto(`${base}/?bron=yoq-shifokor&kun=${tomorrowKey}&vaqt=10%3A00`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(600);
+  assert.equal(await activeStep(page), 'Boʻlim', 'noma’lum shifokor — 1-qadam');
+  await ctx.close();
+});
+
+await test('botdagi havola next bilan: kirgach «Kim kirmoqda?» so\'ralmaydi, bronga qaytadi', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 900 }, isMobile: true });
+  await mockApi(ctx, { signedIn: true });
+  await ctx.route('**/api/auth-verify', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }),
+  );
+  const page = await ctx.newPage();
+  const next = encodeURIComponent(`/?${bronQuery}`);
+  await page.goto(`${base}/kirish?next=${next}#p=998901234567&c=123456`, { waitUntil: 'networkidle' });
+  await page.waitForURL((u) => u.pathname === '/', { timeout: 5000 });
+  await page.waitForTimeout(800);
+  assert.equal(await activeStep(page), 'Bemor');
+  assert.equal(await page.isVisible('#whoList'), true);
+  await ctx.close();
+});
+
 const sampleResult = (doctor) => ({
   result: {
     id: 'doc-1', title: 'Umumiy qon tahlili', titleKey: 'panel.cbc', date: '2026-08-21T14:30:00',

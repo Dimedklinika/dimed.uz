@@ -483,6 +483,54 @@ await test('yangi bemor: nonce kontakt ulashilgach ready bo\'ladi', async () => 
   assert.equal(tableOf('test_users').get('9099').pending_login_nonce, undefined, 'nonce iste\'mol qilinadi');
 });
 
+await test('bron tanlovi: auth-start next → bot havolasi kirgach o\'sha sahifaga qaytaradi', async () => {
+  telegramCalls.length = 0;
+  const next = '/ru/?bron=ashurov&kun=2026-12-07&vaqt=10%3A00';
+  const res = await call(authStart, 'https://dimed.uz/api/auth-start', { method: 'POST', ...jsonBody({ next }) });
+  const { nonce } = await res.json();
+  assert.equal(tableOf('test_login_sessions').get(nonce).next, next);
+  // chat 777 telefoni bog'langan — kod darhol, havolada ?next= bor.
+  await startCmd(777, nonce);
+  const sent = telegramCalls.find((c) => c.body.text?.includes('kirish kodingiz'));
+  const code = tableOf('test_otp_codes').get('+998901234567').code;
+  assert.equal(
+    sent.body.reply_markup.inline_keyboard[0][0].url,
+    `https://dimed.uz/kirish?next=${encodeURIComponent(next)}#p=998901234567&c=${code}`,
+  );
+});
+
+await test('bron tanlovi: yangi bemor kontakt ulashgach ham havolada next bor', async () => {
+  telegramCalls.length = 0;
+  const next = '/?bron=ashurov&kun=2026-12-07&vaqt=11%3A00';
+  const res = await call(authStart, 'https://dimed.uz/api/auth-start', { method: 'POST', ...jsonBody({ next }) });
+  const { nonce } = await res.json();
+  await startCmd(9199, nonce);
+  await call(telegramWebhook, 'https://dimed.uz/api/telegram-webhook', {
+    ...jsonBody({
+      message: { chat: { id: 9199 }, contact: { phone_number: '998901112299', user_id: 9199, first_name: 'Yangi' } },
+    }),
+    headers: { 'content-type': 'application/json', 'x-telegram-bot-api-secret-token': 'webhook-secret' },
+  });
+  const sent = telegramCalls.find((c) => c.body.chat_id === 9199 && c.body.reply_markup?.inline_keyboard);
+  assert.ok(sent, 'kod yuborilishi kerak');
+  assert.ok(
+    sent.body.reply_markup.inline_keyboard[0][0].url.startsWith(
+      `https://dimed.uz/kirish?next=${encodeURIComponent(next)}#p=998901112299&c=`,
+    ),
+  );
+});
+
+await test('bron tanlovi: begona yoki buzuq next saqlanmaydi, body\'siz POST avvalgidek', async () => {
+  for (const next of ['//evil.com', 'https://evil.com/', '/\\evil.com', '/a#b', '/a b', 'x'.repeat(10), '/' + 'a'.repeat(400)]) {
+    const res = await call(authStart, 'https://dimed.uz/api/auth-start', { method: 'POST', ...jsonBody({ next }) });
+    assert.equal(res.status, 200, next);
+    const { nonce } = await res.json();
+    assert.equal(tableOf('test_login_sessions').get(nonce).next, undefined, next);
+  }
+  const plain = await call(authStart, 'https://dimed.uz/api/auth-start', { method: 'POST', body: 'buzuq json' });
+  assert.equal(plain.status, 200);
+});
+
 await test('auth-start faqat GET/POST qabul qiladi', async () => {
   const res = await call(authStart, 'https://dimed.uz/api/auth-start', { method: 'DELETE' });
   assert.equal(res.status, 405);
