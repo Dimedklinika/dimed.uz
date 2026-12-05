@@ -355,6 +355,8 @@ const langLinks = lang ? LANGS.map((code) => ({ code, href: langHref(bare, code)
     position: sticky;
     top: 0;
     z-index: 50;
+    /* Ekran tepasidagi xavfsiz hudud (ilova rejimi / landshaft). */
+    padding-top: var(--safe-top);
     /* Orqadagi kontent ko'rinmasin: sahifa foniga yaqin, biroz shaffof + blur. */
     background: color-mix(in srgb, var(--bg) 86%, transparent);
     backdrop-filter: blur(16px) saturate(1.4);

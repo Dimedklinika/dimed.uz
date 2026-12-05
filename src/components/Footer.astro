@@ -75,7 +75,8 @@ const privacyHref = L === 'uz' ? '/maxfiylik' : `/maxfiylik?lang=${L}`;
 
 <style>
   footer {
-    padding: var(--sp-5) 0 var(--sp-6);
+    /* iPhone: pastki xavfsiz hudud (home indicator) ostida matn qolmasin. */
+    padding: var(--sp-5) 0 calc(var(--sp-6) + var(--safe-bottom));
     border-top: 1px solid var(--line);
     margin-top: var(--sp-5);
   }

@@ -795,7 +795,7 @@ import { site } from '../data/site';
   /* --- mobil: jadval kartochkalarga aylanadi --- */
   @media (max-width: 768px) {
     .page {
-      padding-bottom: calc(var(--sp-7) + var(--sp-5));
+      padding-bottom: calc(var(--sp-7) + var(--sp-5) + var(--safe-bottom));
     }
 
     .report {
@@ -819,7 +819,8 @@ import { site } from '../data/site';
       right: 0;
       z-index: 40;
       margin: 0;
-      padding: 16px;
+      /* iPhone: tugmalar home indicator ustida qolsin. */
+      padding: 16px max(16px, var(--safe-x)) calc(16px + var(--safe-bottom));
       background: color-mix(in srgb, var(--bg) 92%, transparent);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
