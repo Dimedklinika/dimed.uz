@@ -340,14 +340,14 @@ const widgetData = JSON.stringify({ departments, doctors });
           .map(
             (d) => `<button class="doc-btn" data-id="${d.id}">
               <img src="${d.photo}" data-media-slot="doctor-${d.id}" alt="" width="42" height="42" loading="lazy">
-              <span><span class="nm">${esc(d.name)}</span><br><span class="jb">${esc(jobText(d))}</span></span>
+              <span class="doc-txt"><span class="nm">${esc(d.name)}</span><span class="jb">${esc(jobText(d))}</span>
               <span class="tags">${
                 ageChip(toAgeGroup(d.ageGroup), lang)
                   ? `<span class="age-tag">${esc(ageChip(toAgeGroup(d.ageGroup), lang))}</span>`
                   : ''
               }${
                 d.ratingCount ? `<span class="rate-tag" title="${d.ratingCount} ta baho">★ ${d.ratingAvg}</span>` : ''
-              }<span class="slot-tag">${d.slotMinutes} ${esc(tr('booking.minutes.short'))}</span></span>
+              }<span class="slot-tag">${d.slotMinutes} ${esc(tr('booking.minutes.short'))}</span></span></span>
             </button>`,
           )
           .join('') +
@@ -1355,6 +1355,7 @@ const widgetData = JSON.stringify({ departments, doctors });
   }
 
   .widget :global(.doc-btn img) {
+    flex: none;
     width: 42px;
     height: 42px;
     border-radius: 50%;
@@ -1373,11 +1374,23 @@ const widgetData = JSON.stringify({ departments, doctors });
     color: var(--muted);
   }
 
-  .widget :global(.doc-btn .tags) {
-    margin-left: auto;
+  /*
+    Ism, lavozim va belgilar bitta ustunda: belgilar (yosh, baho, davomiylik)
+    ism ostidagi alohida qatorga tushadi va kerak bo'lsa o'radi. Avval ular
+    ism yonida turardi — mobilda "Bolalar · …" ekrandan chiqib ketardi.
+  */
+  .widget :global(.doc-btn .doc-txt) {
     display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .widget :global(.doc-btn .tags) {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 4px 8px;
+    margin-top: 4px;
   }
 
   .widget :global(.doc-btn .age-tag) {
