@@ -166,6 +166,7 @@ Prefiks `dimed_`, region `us-east-1`. To'liq ta'rif —
 | `visiting_doctors` | `doctor_id` (`v-…`) | — | admin |
 | `visiting_bookings` | `doctor_day` + `time` | `date-index`, `phone-index` | sayt (yozilish), admin (holat) |
 | `site_media` | `slot` | — | admin (rasm havolasi; fayl o'zi Netlify Blobs'da) |
+| `funnel` | `funnel` + `day` | — (TTL 400 kun) | sayt (bron voronkasi: kunlik sanoq, shaxsiy ma'lumotsiz) |
 
 `prices` jadvalida ikki xil yozuv: `item_id="analysis#<kod>"` — tahlil
 narxlari; `item_id="reference#<nom>#<jins>"`, `kind="reference"` —
@@ -179,14 +180,15 @@ Bemor ma'lumoti bor 11 ta eski jadvalda **PITR** (35 kunlik zaxira) yoqilgan.
 
 Tashrif bo'limining uchta jadvali (`visiting_doctors`, `visiting_bookings`,
 `site_media`) — **AWS Free Tier**'da: PROVISIONED, jadval va har GSI ga
-1 RCU / 1 WCU (jami 5/5, chegara 25/25), auto scaling va PITR yo'q (ega
-talabi: pullik imkoniyat yoqilmasin). Qoida `scripts/tables.mjs` da
+1 RCU / 1 WCU, auto scaling va PITR yo'q (ega talabi: pullik imkoniyat
+yoqilmasin). Bron voronkasi (`funnel`) ham shunday — jami 6/6, chegara 25/25. Qoida `scripts/tables.mjs` da
 (`capacity`), `test-tables.mjs` jami 25 dan oshmasligini tekshiradi.
 
 Rasmlar fayl sifatida **Netlify Blobs**'da (`dimed-media` ombori,
 kalit `u/<oy>/<tasodifiy>.webp`), DynamoDB'da faqat havola. Yangi
 jadvallarni jonli bazada yaratish: `npm run create-visiting-tables`
-(mavjud jadvallarga murojaat qilmaydi).
+(mavjud jadvallarga murojaat qilmaydi); voronka jadvali —
+`npm run create-funnel-table`.
 
 ## 5. API — endpointlar
 
@@ -206,6 +208,7 @@ Manzil `/api/<fayl nomi>` (redirect `netlify.toml` da).
 | `logout.ts` | Sessiyani tugatadi |
 | `lc-results.ts` | 1C eski API yo'li (`X-API-Key`) — natija qabul qiladi |
 | `payment-webhook.ts` | Payme Merchant API (JSON-RPC) |
+| `funnel.ts` | Bron voronkasi hodisalari: vidjet sahifadan chiqishda yetib borilgan qadamlarni bitta so'rovda yuboradi (`sendBeacon`); faqat ma'lum qadam nomlari, shaxsiy ma'lumot yo'q |
 
 ### Tashrif buyuruvchi shifokorlar (ommaviy, kirishsiz)
 
@@ -245,6 +248,7 @@ Manzil `/api/<fayl nomi>` (redirect `netlify.toml` da).
 | `admin-prices.ts` | Tahlil narxlari |
 | `admin-references.ts` | Ko'rsatkichlar me'yoriy (referens) oraliqlari (F4) |
 | `admin-ratings.ts` | Bemor baholari, yashirish |
+| `admin-funnel.ts` | Bron voronkasi: har qadam soni va kunlar kesimi (`/kabinet/admin/voronka`) |
 
 ### Admin — tashrif shifokorlari va rasmlar (`/kabinet/admin` ichida)
 

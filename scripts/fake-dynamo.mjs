@@ -27,6 +27,7 @@ const keySchema = {
   test_visiting_doctors: ['doctor_id'],
   test_visiting_bookings: ['doctor_day', 'time'],
   test_site_media: ['slot'],
+  test_funnel: ['funnel', 'day'],
 };
 for (const t of Object.keys(keySchema)) tables.set(t, new Map());
 

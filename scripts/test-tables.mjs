@@ -26,7 +26,7 @@ const test = (name, fn) => {
 
 console.log('Jadval ta\'riflari:');
 
-test('17 ta jadval', () => assert.equal(tables.length, 17));
+test('18 ta jadval', () => assert.equal(tables.length, 18));
 
 test('har bir jadvalda nom, maydon va kalit bor', () => {
   for (const t of tables) {
@@ -114,8 +114,8 @@ test('bemor ma\'lumoti bor jadvallarda zaxira nusxa yoqiladi', () => {
   );
 });
 
-test('tashrif jadvallari bepul tarifda: PROVISIONED 1/1, GSI ham 1/1, PITR yo\'q', () => {
-  for (const name of ['visiting_doctors', 'visiting_bookings', 'site_media']) {
+test('tashrif jadvallari va voronka bepul tarifda: PROVISIONED 1/1, GSI ham 1/1, PITR yo\'q', () => {
+  for (const name of ['visiting_doctors', 'visiting_bookings', 'site_media', 'funnel']) {
     const t = tables.find((x) => x.name === name);
     assert.equal(t.backup, undefined, `${name}: PITR yoqilmasin (pullik)`);
     const input = createTableInput(t, 'dimed');
@@ -129,8 +129,8 @@ test('tashrif jadvallari bepul tarifda: PROVISIONED 1/1, GSI ham 1/1, PITR yo\'q
 
 test('provisioned jami Free Tier (25 RCU / 25 WCU) dan oshmaydi', () => {
   const total = provisionedTotal(tables);
-  // visiting_doctors 1 + visiting_bookings 1 (+2 GSI) + site_media 1 = 5 / 5.
-  assert.deepEqual(total, { read: 5, write: 5 });
+  // visiting_doctors 1 + visiting_bookings 1 (+2 GSI) + site_media 1 + funnel 1 = 6 / 6.
+  assert.deepEqual(total, { read: 6, write: 6 });
   assert.ok(total.read <= FREE_TIER_LIMIT.read && total.write <= FREE_TIER_LIMIT.write);
 });
 

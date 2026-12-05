@@ -569,6 +569,79 @@ await test('botdagi havola next bilan: kirgach «Kim kirmoqda?» so\'ralmaydi, b
   await ctx.close();
 });
 
+console.log('\nBron voronkasi (vidjet hodisalari):');
+
+/** Sahifani "yashirilgan" qilib ko'rsatadi — vidjet shu payt hodisalarni yuboradi. */
+const hidePage = (page) =>
+  page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+const captureFunnel = async (ctx) => {
+  const beacons = [];
+  await ctx.route('**/api/funnel', (route) => {
+    beacons.push(JSON.parse(route.request().postData() ?? '{}'));
+    return route.fulfill({ status: 204, body: '' });
+  });
+  return beacons;
+};
+
+await test('qadamlar bitta so\'rovda, shaxsiy ma\'lumotsiz; navbat olinganda oxirgisi darhol', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 900 }, isMobile: true });
+  await mockApi(ctx, { signedIn: true });
+  const beacons = await captureFunnel(ctx);
+  const page = await ctx.newPage();
+  await walkToPatientStep(page);
+  assert.equal(beacons.length, 0, 'har qadamda alohida so\'rov yo\'q');
+  await hidePage(page);
+  await page.waitForTimeout(300);
+  assert.equal(beacons.length, 1);
+  assert.deepEqual(Object.keys(beacons[0]), ['steps'], 'faqat qadam nomlari');
+  assert.deepEqual(beacons[0].steps, ['step_1_bolim', 'step_2_shifokor', 'step_3_vaqt', 'step_4_bemor']);
+
+  // Yana yashirilsa — takror yuborilmaydi.
+  await hidePage(page);
+  await page.waitForTimeout(200);
+  assert.equal(beacons.length, 1);
+
+  await page.$eval('#privacyOk', (b) => {
+    if (!b.checked) b.click();
+  });
+  await page.click('[data-pick="A1"]');
+  await page.click('#whoNext');
+  await page.waitForTimeout(300);
+  await page.click('#wBook');
+  await page.waitForTimeout(500);
+  assert.equal(beacons.length, 2, 'navbat olinganda darhol yuboriladi');
+  assert.deepEqual(beacons[1].steps, ['step_5_tasdiq', 'step_6_bron']);
+  await ctx.close();
+});
+
+await test('kirishdan qaytganda (/?bron=…) 1–4 qadamlar qayta sanalmaydi, «kirdi» sanaladi', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await mockApi(ctx, { signedIn: true });
+  const beacons = await captureFunnel(ctx);
+  const page = await ctx.newPage();
+  await page.goto(`${base}/?${bronQuery}`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(600);
+  await hidePage(page);
+  await page.waitForTimeout(300);
+  assert.deepEqual(beacons.map((b) => b.steps), [['login_ok']]);
+  await ctx.close();
+});
+
+await test('kirmagan bemor: «kirish soʻraldi» sanaladi', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 375, height: 900 }, isMobile: true });
+  await mockApi(ctx, { signedIn: false });
+  const beacons = await captureFunnel(ctx);
+  const page = await ctx.newPage();
+  await walkToPatientStep(page);
+  await hidePage(page);
+  await page.waitForTimeout(300);
+  assert.ok(beacons[0]?.steps.includes('login_shown'));
+  await ctx.close();
+});
+
 const sampleResult = (doctor) => ({
   result: {
     id: 'doc-1', title: 'Umumiy qon tahlili', titleKey: 'panel.cbc', date: '2026-08-21T14:30:00',
@@ -990,6 +1063,29 @@ async function mockAdmin(ctx, status = 200) {
       contentType: 'application/json',
       body: JSON.stringify(status === 403 ? { error: 'admin emas', telegramId: '777' } : { error: 'Avval kiring' }),
     });
+  await ctx.route('**/api/admin-funnel**', (r) => {
+    if (status !== 200) return deny(r);
+    const steps = [
+      ['step_1_bolim', '1. Vidjet koʻrildi — boʻlim tanlash', 200],
+      ['step_2_shifokor', '2. Boʻlim tanlandi — shifokor tanlash', 120],
+      ['step_3_vaqt', '3. Shifokor tanlandi — kun va vaqt', 90],
+      ['step_4_bemor', '4. Vaqt tanlandi — «Navbat kim uchun?»', 60],
+      ['step_5_tasdiq', '5. Bemor tanlandi — tasdiqlash', 45],
+      ['step_6_bron', 'Navbat olindi', 40],
+    ];
+    const totals = Object.fromEntries(steps.map(([id, , n]) => [id, n]));
+    Object.assign(totals, { login_shown: 30, login_ok: 18 });
+    return r.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({
+        from: '2026-11-06', to: '2026-12-05',
+        steps: steps.map(([id, label]) => ({ id, label })),
+        extra: [{ id: 'login_shown', label: 'Kirish soʻraldi (4-qadamda hali kirmagan edi)' }, { id: 'login_ok', label: 'Telegram orqali kirdi' }],
+        totals,
+        days: [{ day: '2026-12-04', counts: { ...totals, step_1_bolim: 150 } }, { day: '2026-12-05', counts: { ...totals, step_1_bolim: 50 } }],
+      }),
+    });
+  });
   await ctx.route('**/api/admin-visiting-bookings**', (r) => {
     if (status !== 200) return deny(r);
     if (r.request().method() === 'POST') {
@@ -1033,6 +1129,7 @@ for (const [path, signal] of [
   ['/kabinet/admin/tashrif', '#list .row'],
   ['/kabinet/admin/tashrif-yozuvlar', '#rows .row'],
   ['/kabinet/admin/rasmlar', '.mcard'],
+  ['/kabinet/admin/voronka', '.fn-row'],
 ]) {
   await test(`${path}: kirmaganga kirish paneli, bemorga "huquq yo‘q" + Telegram ID`, async () => {
     for (const status of [401, 403]) {
@@ -1050,6 +1147,35 @@ for (const [path, signal] of [
   });
 }
 
+for (const vp of [
+  { name: 'mobil', width: 375, height: 800, isMobile: true },
+  { name: 'desktop', width: 1280, height: 900, isMobile: false },
+]) {
+  await test(`${vp.name}: /kabinet/admin/voronka — qadamlar, foizlar va kunlar jadvali`, async () => {
+    const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: vp.isMobile });
+    await mockApi(ctx, { signedIn: true });
+    await mockAdmin(ctx);
+    const page = await ctx.newPage();
+    const jsErrors = [];
+    page.on('pageerror', (e) => jsErrors.push(e.message));
+    await page.goto(`${base}/kabinet/admin/voronka`, { waitUntil: 'networkidle' });
+
+    assert.equal(await page.locator('.fn-row').count(), 6);
+    assert.match(await page.textContent('#stats'), /200.*vidjetni koʻrgan.*40.*navbat olgan.*20%.*konversiya/s);
+    const second = await page.textContent('.fn-row:nth-child(2)');
+    assert.match(second, /120/);
+    assert.match(second, /boshidan 60%/);
+    assert.match(second, /oldingidan 60%/);
+    assert.match(second, /30 ta \(25%\) keyingi qadamga oʻtmagan/);
+    assert.match(await page.textContent('#login'), /60%/, 'kirish soʻralganlardan 18/30 kirgan');
+    assert.equal(await page.locator('#days tbody tr').count(), 2);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    assert.ok(overflow <= 0, `sahifa ${overflow}px yonga surilyapti`);
+    assert.deepEqual(jsErrors, []);
+    await ctx.close();
+  });
+}
+
 await test('admin: tashrif shifokorlari ro‘yxati, eski tablar joyida, yangi shifokor saqlanadi', async () => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await mockApi(ctx, { signedIn: true });
@@ -1059,7 +1185,7 @@ await test('admin: tashrif shifokorlari ro‘yxati, eski tablar joyida, yangi sh
   page.on('pageerror', (e) => jsErrors.push(e.message));
   await page.goto(`${base}/kabinet/admin/tashrif`, { waitUntil: 'networkidle' });
   const tabs = await page.$$eval('[data-cabinet-tabs] a', (as) => as.map((a) => a.getAttribute('href')));
-  for (const href of ['/kabinet/admin/navbatlar', '/kabinet/admin', '/kabinet/admin/narxlar', '/kabinet/admin/referenslar', '/kabinet/admin/baholar', '/kabinet/admin/tashrif', '/kabinet/admin/tashrif-yozuvlar', '/kabinet/admin/rasmlar']) {
+  for (const href of ['/kabinet/admin/navbatlar', '/kabinet/admin', '/kabinet/admin/narxlar', '/kabinet/admin/referenslar', '/kabinet/admin/baholar', '/kabinet/admin/tashrif', '/kabinet/admin/tashrif-yozuvlar', '/kabinet/admin/rasmlar', '/kabinet/admin/voronka']) {
     assert.ok(tabs.includes(href), `${href} tabi yo'q`);
   }
   assert.match(await page.textContent('#list'), /Karimov Jasur/);

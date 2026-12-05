@@ -67,6 +67,8 @@ const widgetData = JSON.stringify({ departments, doctors });
     draftToQuery,
     stripDraftQuery,
   } from '../lib/booking-draft';
+  import { createFunnel } from '../lib/funnel-client';
+  import { stepEventId } from '../lib/funnel-steps';
   import { applyMediaOverrides } from '../lib/site-content';
 
   const { departments, doctors } = JSON.parse(document.getElementById('widgetData').textContent);
@@ -195,6 +197,15 @@ const widgetData = JSON.stringify({ departments, doctors });
     serviceId: 'main',
     patientId: null, patientName: null, patientBirthDate: null, privacyAccepted: readPrivacy() };
 
+  /*
+    Bron voronkasi (admin: /kabinet/admin/voronka). Faqat qadam nomlari —
+    shaxsiy ma'lumotsiz; sahifa yashirilganda bitta so'rov (lib/funnel-client).
+    1-qadam — vidjet ekranda ko'ringanda (sahifani ochgan hamma emas).
+  */
+  const funnel = createFunnel();
+  /** /?bron=… orqali kirishdan qaytdi — bemor ro'yxati ochilsa "kirdi" sanaladi. */
+  let cameBackFromLogin = false;
+
   /** Kirish paytida saqlanadigan tanlov — faqat shifokor, kun, vaqt va xizmat. */
   const currentDraft = () => ({
     docId: state.doc?.id ?? '',
@@ -293,6 +304,8 @@ const widgetData = JSON.stringify({ departments, doctors });
 
   function setStep(n) {
     state.step = n;
+    // Shifokor kartasidagi tugma 3-qadamga to'g'ridan olib keladi — oldingi qadamlar ham o'tilgan.
+    for (let i = 1; i <= n; i++) funnel.track(stepEventId(i));
     // Bemor orqaga qaytib boshqa shifokor/vaqt tanlasa, eski saqlangan tanlov tiklanmasin.
     if (n < 4) clearDraft();
     stepPills.forEach((p, i) => {
@@ -551,6 +564,10 @@ const widgetData = JSON.stringify({ departments, doctors });
     if (!data) return patientsError === 'network' ? renderPatientsFailed() : renderLogin();
     // Kirilgan — kirish uchun saqlangan tanlov endi kerak emas (lib/booking-draft).
     clearDraft();
+    if (cameBackFromLogin) {
+      cameBackFromLogin = false;
+      funnel.track('login_ok');
+    }
 
     wBody.innerHTML = `<div class="pane-label" id="whoTitle">${esc(tr('booking.whoFor'))}</div>
       <p class="who-hint">${whoHintHtml()}</p>
@@ -820,6 +837,7 @@ const widgetData = JSON.stringify({ departments, doctors });
       bot havolasiga `next` sifatida qo'shiladi (lib/booking-draft.ts).
     */
     saveDraft(currentDraft());
+    funnel.track('login_shown');
     wBody.innerHTML = `<div class="pane-label">${esc(tr('booking.login.title'))}</div>
       <p class="login-lede">${esc(tr('booking.login.lede'))}</p>
       <p class="login-kept">${esc(tr('booking.login.kept', { doctor: state.doc.name, when: `${state.dateLabel ?? state.date} · ${state.time}` }))}</p>
@@ -924,6 +942,7 @@ const widgetData = JSON.stringify({ departments, doctors });
           /* xotira yopiq bo'lsa ham bron davom etadi */
         }
         patients = null;
+        funnel.track('login_ok');
         await renderPatient();
       } catch {
         setMsg(tr('common.error.network'), 'error');
@@ -1112,6 +1131,9 @@ const widgetData = JSON.stringify({ departments, doctors });
 
         // Navbat olindi — kirish uchun saqlangan tanlov qolmasin.
         clearDraft();
+        // Voronka: oxirgi qadam darhol yuboriladi (Payme'ga o'tib ketishi mumkin), keyingisi — yangi oqim.
+        funnel.track('step_6_bron');
+        funnel.restart();
         if (data.redirectUrl) {
           window.location.href = data.redirectUrl;
           return;
@@ -1218,8 +1240,10 @@ const widgetData = JSON.stringify({ departments, doctors });
   */
   function restoreDraft() {
     let draft = null;
+    let fromUrl = false;
     try {
       draft = draftFromQuery(location.search);
+      fromUrl = Boolean(draft);
       if (location.search.includes('bron=')) {
         // Manzil toza qolsin: yangilansa ham, ulashilsa ham bron parametrlari ketmasin.
         history.replaceState(history.state, '', location.pathname + stripDraftQuery(location.search) + location.hash);
@@ -1252,10 +1276,35 @@ const widgetData = JSON.stringify({ departments, doctors });
     state.date = day ? draft.date : null;
     state.dateLabel = day ? dlabel(day.date) : null;
     state.time = timeOk ? draft.time : null;
+    /*
+      Voronka: bu qadamlar kirishdan oldin (ehtimol boshqa brauzerda —
+      Telegram ichidagisida emas) allaqachon sanalgan — ikki marta sanalmasin.
+    */
+    funnel.skip(['step_1_bolim', 'step_2_shifokor', 'step_3_vaqt', 'step_4_bemor', 'login_shown']);
+    cameBackFromLogin = fromUrl;
     setStep(state.time ? 4 : 3);
     document.getElementById('navbat-widget')?.scrollIntoView({ block: 'center' });
   }
   void docsReady.then(restoreDraft);
+
+  // Voronkaning 1-qadami: vidjet haqiqatan ekranda ko'rindi.
+  {
+    const widget = document.getElementById('navbat-widget');
+    if (widget && 'IntersectionObserver' in window) {
+      const seen = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            funnel.track('step_1_bolim');
+            seen.disconnect();
+          }
+        },
+        { threshold: 0.3 },
+      );
+      seen.observe(widget);
+    } else {
+      funnel.track('step_1_bolim');
+    }
+  }
 
   /*
     Bo'lim/shifokor kartalaridagi "Navbat olish" tugmalari. Kartalar

@@ -245,4 +245,15 @@ export const tables = [
     attrs: [S('slot')],
     keys: [HASH('slot')],
   },
+  {
+    // Bron voronkasi (analitika): kunlik umumiy sanoq — qaysi qadamgacha
+    // yetib, qayerda tushib qolishgan. PK "booking", SK kun (YYYY-MM-DD),
+    // qadamlar — sonli maydonlar. Shaxsiy ma'lumot yo'q; 400 kundan keyin
+    // TTL bilan o'chadi. Sayt yozadi (/api/funnel), admin o'qiydi.
+    name: 'funnel',
+    capacity: FREE_TIER,
+    attrs: [S('funnel'), S('day')],
+    keys: [HASH('funnel'), RANGE('day')],
+    ttlAttribute: 'expires_at',
+  },
 ];
