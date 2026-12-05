@@ -547,12 +547,15 @@ const widgetData = JSON.stringify({ departments, doctors });
         <div class="fld-label" id="whoBirthLabel"></div>
         ${birthDateSelectsHtml('fix', lang)}
       </div>
-      <label class="consent">
-        <input type="checkbox" id="privacyOk"${state.privacyAccepted ? ' checked' : ''} />
-        <span>${tr('booking.privacy.text', {
-          link: `<a href="/maxfiylik" target="_blank" rel="noopener">${esc(tr('booking.privacy.linkText'))}</a>`,
-        })}</span>
-      </label>
+      <div class="consent-box">
+        <label class="consent">
+          <input type="checkbox" id="privacyOk"${state.privacyAccepted ? ' checked' : ''} aria-describedby="privacyWhy" />
+          <span>${tr('booking.privacy.text', {
+            link: `<a href="/maxfiylik" target="_blank" rel="noopener">${esc(tr('booking.privacy.linkText'))}</a>`,
+          })}</span>
+        </label>
+        <p class="consent-why" id="privacyWhy">${esc(tr('booking.privacy.why'))}</p>
+      </div>
       <p class="book-msg" id="whoMsg" role="status" aria-live="polite"></p>
       <button class="btn w-full" id="whoNext" type="button" aria-describedby="whoNextHint">${esc(tr('booking.continue'))} →</button>
       <p class="next-hint" id="whoNextHint" aria-live="polite"></p>
@@ -600,8 +603,12 @@ const widgetData = JSON.stringify({ departments, doctors });
     /** «Davom etish» holati va uning ostidagi izoh: nima yetishmaydi yoki keyingi qadam nima. */
     const refreshNext = () => {
       const needPatient = mode === 'pick' && !selected;
-      nextBtn.disabled = needPatient;
-      nextHint.textContent = needPatient ? tr('booking.next.needPatient') : tr('booking.next.ready');
+      nextBtn.disabled = needPatient || !state.privacyAccepted;
+      nextHint.textContent = needPatient
+        ? tr('booking.next.needPatient')
+        : !state.privacyAccepted
+          ? tr('booking.next.needConsent')
+          : tr('booking.next.ready');
       nextHint.classList.toggle('ready', !nextBtn.disabled);
     };
 
@@ -1922,14 +1929,30 @@ const widgetData = JSON.stringify({ departments, doctors });
     color: var(--rose);
   }
 
+  /* Rozilik: belgi + nega kerakligi haqida qisqa izoh */
+  .widget :global(.consent-box) {
+    margin: 16px 0 8px;
+    padding: 8px 16px;
+    border: 1px solid var(--card-brd);
+    border-radius: 12px;
+    background: var(--chip-bg);
+  }
+
   .widget :global(.consent) {
     display: flex;
     align-items: flex-start;
     gap: 8px;
-    margin: 16px 0 4px;
-    font-size: 13px;
+    font-size: 13.5px;
+    font-weight: 600;
     line-height: 1.45;
     cursor: pointer;
+  }
+
+  .widget :global(.consent-why) {
+    margin: 4px 0 0 26px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--muted);
   }
 
   /* «Davom etish» ostida: nima yetishmaydi yoki keyingi qadam */

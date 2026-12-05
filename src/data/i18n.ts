@@ -273,6 +273,11 @@ export const messages = {
   },
   'booking.who.selected': { uz: 'Tanlandi ✓', ru: 'Выбрано ✓', en: 'Selected ✓' },
   'booking.continue': { uz: 'Davom etish', ru: 'Продолжить', en: 'Continue' },
+  'booking.next.needConsent': {
+    uz: '«Davom etish» tugmasi rozilik belgisi qoʻyilgandan keyin faollashadi.',
+    ru: 'Кнопка «Продолжить» станет активной после отметки согласия.',
+    en: 'The “Continue” button becomes active once you tick the consent box.',
+  },
   'booking.next.needPatient': {
     uz: 'Roʻyxatdan bemorni tanlang yoki «Boshqa odam» tugmasi bilan qoʻshing.',
     ru: 'Выберите пациента из списка или добавьте кнопкой «Другой человек».',
@@ -313,6 +318,11 @@ export const messages = {
     uz: 'Maxfiylik siyosati',
     ru: 'политикой конфиденциальности',
     en: 'privacy policy',
+  },
+  'booking.privacy.why': {
+    uz: 'Nega kerak: navbat yozish uchun bemorning ismi, tugʻilgan sanasi va telefon raqami klinikaga yuboriladi. Belgilaganingizdan soʻng «Davom etish» tugmasi faollashadi.',
+    ru: 'Зачем: для записи имя, дата рождения и телефон пациента передаются в клинику. После отметки станет активной кнопка «Продолжить».',
+    en: 'Why: to book, the patient’s name, date of birth and phone number are sent to the clinic. Tick the box to enable “Continue”.',
   },
   'booking.privacy.required': {
     uz: 'Davom etish uchun maxfiylik siyosatiga rozilik bering.',
