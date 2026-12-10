@@ -483,6 +483,54 @@ await test('yangi bemor: nonce kontakt ulashilgach ready bo\'ladi', async () => 
   assert.equal(tableOf('test_users').get('9099').pending_login_nonce, undefined, 'nonce iste\'mol qilinadi');
 });
 
+await test('bron tanlovi: auth-start next → bot havolasi kirgach o\'sha sahifaga qaytaradi', async () => {
+  telegramCalls.length = 0;
+  const next = '/ru/?bron=ashurov&kun=2026-12-07&vaqt=10%3A00';
+  const res = await call(authStart, 'https://dimed.uz/api/auth-start', { method: 'POST', ...jsonBody({ next }) });
+  const { nonce } = await res.json();
+  assert.equal(tableOf('test_login_sessions').get(nonce).next, next);
+  // chat 777 telefoni bog'langan — kod darhol, havolada ?next= bor.
+  await startCmd(777, nonce);
+  const sent = telegramCalls.find((c) => c.body.text?.includes('kirish kodingiz'));
+  const code = tableOf('test_otp_codes').get('+998901234567').code;
+  assert.equal(
+    sent.body.reply_markup.inline_keyboard[0][0].url,
+    `https://dimed.uz/kirish?next=${encodeURIComponent(next)}#p=998901234567&c=${code}`,
+  );
+});
+
+await test('bron tanlovi: yangi bemor kontakt ulashgach ham havolada next bor', async () => {
+  telegramCalls.length = 0;
+  const next = '/?bron=ashurov&kun=2026-12-07&vaqt=11%3A00';
+  const res = await call(authStart, 'https://dimed.uz/api/auth-start', { method: 'POST', ...jsonBody({ next }) });
+  const { nonce } = await res.json();
+  await startCmd(9199, nonce);
+  await call(telegramWebhook, 'https://dimed.uz/api/telegram-webhook', {
+    ...jsonBody({
+      message: { chat: { id: 9199 }, contact: { phone_number: '998901112299', user_id: 9199, first_name: 'Yangi' } },
+    }),
+    headers: { 'content-type': 'application/json', 'x-telegram-bot-api-secret-token': 'webhook-secret' },
+  });
+  const sent = telegramCalls.find((c) => c.body.chat_id === 9199 && c.body.reply_markup?.inline_keyboard);
+  assert.ok(sent, 'kod yuborilishi kerak');
+  assert.ok(
+    sent.body.reply_markup.inline_keyboard[0][0].url.startsWith(
+      `https://dimed.uz/kirish?next=${encodeURIComponent(next)}#p=998901112299&c=`,
+    ),
+  );
+});
+
+await test('bron tanlovi: begona yoki buzuq next saqlanmaydi, body\'siz POST avvalgidek', async () => {
+  for (const next of ['//evil.com', 'https://evil.com/', '/\\evil.com', '/a#b', '/a b', 'x'.repeat(10), '/' + 'a'.repeat(400)]) {
+    const res = await call(authStart, 'https://dimed.uz/api/auth-start', { method: 'POST', ...jsonBody({ next }) });
+    assert.equal(res.status, 200, next);
+    const { nonce } = await res.json();
+    assert.equal(tableOf('test_login_sessions').get(nonce).next, undefined, next);
+  }
+  const plain = await call(authStart, 'https://dimed.uz/api/auth-start', { method: 'POST', body: 'buzuq json' });
+  assert.equal(plain.status, 200);
+});
+
 await test('auth-start faqat GET/POST qabul qiladi', async () => {
   const res = await call(authStart, 'https://dimed.uz/api/auth-start', { method: 'DELETE' });
   assert.equal(res.status, 405);
@@ -960,6 +1008,54 @@ await test('natijada bemor ismi bo\'ladi (bir telefon — oila)', async () => {
   assert.equal(ferritin.patientName, 'Yo\u2018ldosheva Nilufar Anvarovna');
 });
 
+await test('ro\'yxatdan o\'tishdan oldingi natijalar: telefon boshqa formatda yozilgan bo\'lsa ham ko\'rinadi', async () => {
+  // 1C eski hujjatlarni "998…", 9 xonali va bo'sh joyli kalit bilan yozgan.
+  const variants = [
+    ['998901234567', 'eski-998'],
+    ['901234567', 'eski-9xona'],
+    ['+998 90 123 45 67', 'eski-probel'],
+  ];
+  for (const [key, id] of variants) {
+    seed('test_analysis_results', `${key}|${id}`, {
+      phone: key, sort_key: id, Date: '12.02.2025 09:00:00',
+      AnalysisResults: [{ Analyte: `Tahlil ${id}`, Result: '1' }],
+    });
+  }
+  // Bir hujjat ikki kalitda (to'g'ri va eski) — bir marta chiqadi.
+  for (const key of ['+998901234567', '998901234567']) {
+    seed('test_analysis_results', `${key}|ikki-kalit`, {
+      phone: key, sort_key: 'ikki-kalit', Date: '13.02.2025 09:00:00',
+      AnalysisResults: [{ Analyte: 'Takror', Result: '2' }],
+    });
+  }
+  // Saytning eski lab_results yo'lida ham.
+  seed('test_lab_results', '998901234567|lab-eski#1', {
+    phone: '998901234567', sort_key: 'lab-eski#1', code: 'X1', title: 'Eski lab ko\u2018rsatkichi',
+    value: '7', type: 'text', date: '2025-01-10',
+  });
+  // Boshqa raqam (oxiri bir xil emas) — aralashmaydi.
+  seed('test_analysis_results', '998901234568|begona', {
+    phone: '998901234568', sort_key: 'begona', Date: '12.02.2025 09:00:00',
+    AnalysisResults: [{ Analyte: 'Begona', Result: '3' }],
+  });
+
+  const cabinet = await (await call(me, 'https://dimed.uz/api/me', {
+    headers: { cookie: sessionCookie },
+  })).json();
+  const ids = cabinet.results.map((r) => r.id);
+  for (const [, id] of variants) assert.ok(ids.includes(id), `${id} ko'rinishi kerak`);
+  assert.equal(ids.filter((id) => id === 'ikki-kalit').length, 1, 'takror hujjat bir marta');
+  assert.ok(ids.includes('lab-2025-01-10'), 'eski lab natijasi ham');
+  assert.ok(!ids.includes('begona'), 'boshqa raqamning natijasi chiqmaydi');
+
+  // Natija sahifasi (/api/result) ham shu natijani ochadi.
+  const one = await call(resultApi, 'https://dimed.uz/api/result?id=eski-998', {
+    headers: { cookie: sessionCookie },
+  });
+  assert.equal(one.status, 200);
+  assert.equal((await one.json()).result.items[0].title, 'Tahlil eski-998');
+});
+
 await test('bir telefondagi oiladan Telegram egasi tanlanadi', async () => {
   seed('test_individuals', '+998909999999|10482', {
     phone: '+998909999999', sort_key: '10482',
@@ -1429,6 +1525,39 @@ await test('yangi bemorga so\'nggi kunlardagi natija haqida xabar ketadi, eskisi
   telegramCalls.length = 0;
   await call(notifyResults, 'https://dimed.uz/api/notify-results?mode=recent', { method: 'POST' });
   assert.equal(telegramCalls.filter((c) => c.body.chat_id === '9001').length, 0, 'takrorlanmaydi');
+});
+
+await test('boshqa formatda topilgan eski natijalar haqida bot xabar yubormaydi (jimgina belgilanadi)', async () => {
+  const phone = '+998935550111';
+  const bugun = toTashkent(new Date()).dateKey;
+  seed('test_users', '9011', { telegram_id: '9011', phone, results_notified: ['oldin-1'] });
+  seed('test_analysis_results', `${phone}|oldin-1`, {
+    phone, sort_key: 'oldin-1', Date: '01.12.2025 09:00:00',
+    AnalysisResults: [{ Analyte: 'Gemoglobin', Result: '130' }],
+  });
+  // Ro'yxatdan o'tishdan oldin "998…" kalit bilan yozilgan tarix.
+  seed('test_analysis_results', `998935550111|tarix-1`, {
+    phone: '998935550111', sort_key: 'tarix-1', Date: '10.03.2025 09:00:00',
+    AnalysisResults: [{ Analyte: 'Glyukoza', Result: '5.0' }],
+  });
+  // Shu formatda, lekin bugungi — u haqida xabar ketadi.
+  seed('test_analysis_results', `998935550111|bugun-1`, {
+    phone: '998935550111', sort_key: 'bugun-1', Date: `${bugun}T08:00:00`,
+    AnalysisName: 'Qondagi shakar',
+    AnalysisResults: [{ Analyte: 'Glyukoza', Result: '5.2' }],
+  });
+
+  telegramCalls.length = 0;
+  await call(notifyResults, 'https://dimed.uz/api/notify-results?mode=full', { method: 'POST' });
+  const mine = telegramCalls.filter((c) => c.body.chat_id === '9011');
+  assert.equal(mine.length, 1, 'faqat bugungi natija haqida');
+  assert.ok(mine[0].body.text.includes('Qondagi shakar'));
+  const ids = tableOf('test_users').get('9011').results_notified;
+  assert.ok(ids.includes('tarix-1') && ids.includes('bugun-1') && ids.includes('oldin-1'));
+
+  telegramCalls.length = 0;
+  await call(notifyResults, 'https://dimed.uz/api/notify-results?mode=full', { method: 'POST' });
+  assert.equal(telegramCalls.filter((c) => c.body.chat_id === '9011').length, 0, 'takrorlanmaydi');
 });
 
 await test('natija xabari yetmasa (401) belgi qaytariladi va kalit tuzalgach yuboriladi', async () => {

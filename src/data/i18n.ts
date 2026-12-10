@@ -265,14 +265,30 @@ export const messages = {
   'booking.step.patient': { uz: 'Bemor', ru: 'Пациент', en: 'Patient' },
   'booking.step.confirm': { uz: 'Tasdiqlash', ru: 'Подтверждение', en: 'Confirm' },
   'booking.whoFor': { uz: 'Navbat kim uchun?', ru: 'Для кого запись?', en: 'Who is the appointment for?' },
+  // {phone} va {telegram} o'rniga havolalar qo'yiladi (BookingWidget).
   'booking.who.hint': {
-    uz: 'Ro‘yxatdan navbat olinadigan odamni bosing — keyingi qadamga o‘tiladi. Ro‘yxatda yo‘q bo‘lsa, «Boshqa odam» tugmasini bosing.',
-    ru: 'Нажмите на человека, для которого нужна запись, — откроется следующий шаг. Нет в списке — нажмите «Другой человек».',
-    en: 'Tap the person the appointment is for to continue. Not in the list? Tap “Someone else”.',
+    uz: 'Navbat va tahlil natijalari tanlangan bemor nomiga yoziladi. Ism yoki tugʻilgan sana xato boʻlsa, klinikaga qoʻngʻiroq qiling: {phone} yoki Telegram orqali yozing: {telegram}.',
+    ru: 'Запись и результаты анализов оформляются на имя выбранного пациента. Если имя или дата рождения указаны неверно, позвоните в клинику: {phone} или напишите в Telegram: {telegram}.',
+    en: 'The appointment and test results are registered in the selected patient’s name. If the name or date of birth is wrong, call the clinic on {phone} or message us on Telegram: {telegram}.',
   },
-  'booking.who.pick': { uz: 'Tanlash ›', ru: 'Выбрать ›', en: 'Select ›' },
+  'booking.who.selected': { uz: 'Tanlandi ✓', ru: 'Выбрано ✓', en: 'Selected ✓' },
+  'booking.continue': { uz: 'Davom etish', ru: 'Продолжить', en: 'Continue' },
+  'booking.next.needConsent': {
+    uz: '«Davom etish» tugmasi rozilik belgisi qoʻyilgandan keyin faollashadi.',
+    ru: 'Кнопка «Продолжить» станет активной после отметки согласия.',
+    en: 'The “Continue” button becomes active once you tick the consent box.',
+  },
+  'booking.next.needPatient': {
+    uz: 'Roʻyxatdan bemorni tanlang yoki «Boshqa odam» tugmasi bilan qoʻshing.',
+    ru: 'Выберите пациента из списка или добавьте кнопкой «Другой человек».',
+    en: 'Choose a patient from the list or add one with “Someone else”.',
+  },
+  'booking.next.ready': {
+    uz: 'Keyingi qadam — 5. Tasdiqlash: narx, sana va vaqtni tekshirib, navbatni tasdiqlaysiz.',
+    ru: 'Далее — шаг 5, «Подтверждение»: проверите цену, дату и время и подтвердите запись.',
+    en: 'Next — step 5, Confirm: check the price, date and time, then confirm the booking.',
+  },
   'booking.who.new': { uz: '+ Boshqa odam', ru: '+ Другой человек', en: '+ Someone else' },
-  'booking.who.saveContinue': { uz: 'Saqlash va davom etish', ru: 'Сохранить и продолжить', en: 'Save and continue' },
   'booking.who.notFound': {
     uz: 'Klinikada yozuvingiz topilmadi — ism-familiyangizni kiriting.',
     ru: 'Вашей записи в клинике не найдено — введите фамилию и имя.',
@@ -302,6 +318,11 @@ export const messages = {
     uz: 'Maxfiylik siyosati',
     ru: 'политикой конфиденциальности',
     en: 'privacy policy',
+  },
+  'booking.privacy.why': {
+    uz: 'Nega kerak: navbat yozish uchun bemorning ismi, tugʻilgan sanasi va telefon raqami klinikaga yuboriladi. Belgilaganingizdan soʻng «Davom etish» tugmasi faollashadi.',
+    ru: 'Зачем: для записи имя, дата рождения и телефон пациента передаются в клинику. После отметки станет активной кнопка «Продолжить».',
+    en: 'Why: to book, the patient’s name, date of birth and phone number are sent to the clinic. Tick the box to enable “Continue”.',
   },
   'booking.privacy.required': {
     uz: 'Davom etish uchun maxfiylik siyosatiga rozilik bering.',
@@ -347,6 +368,11 @@ export const messages = {
     uz: 'Navbat kim uchun ekanini bilishimiz uchun Telegram orqali parolsiz kiring.',
     ru: 'Войдите через Telegram, чтобы мы знали, для кого запись — без пароля.',
     en: 'Sign in with Telegram so we know who the appointment is for — no password needed.',
+  },
+  'booking.login.kept': {
+    uz: '✓ Tanlovingiz saqlanadi ({doctor}, {when}) — kirgach shu yerdan davom etasiz.',
+    ru: '✓ Ваш выбор сохранится ({doctor}, {when}) — после входа продолжите с этого шага.',
+    en: '✓ Your choice is kept ({doctor}, {when}) — after signing in you continue from here.',
   },
   'booking.login.botStep': { uz: 'Botga /start yuboring va 6 xonali kodni oling', ru: 'Отправьте боту /start и получите 6-значный код', en: 'Send /start to the bot and get the 6-digit code' },
   'booking.login.botBtn': { uz: 'Botni ochish', ru: 'Открыть бота', en: 'Open the bot' },
@@ -448,6 +474,7 @@ export const messages = {
   'cabinet.menu.visiting': { uz: 'Tashrif shifokorlari', ru: 'Приглашённые врачи', en: 'Visiting doctors' },
   'cabinet.menu.visitingBookings': { uz: 'Tashrif yozuvlari', ru: 'Записи к приглашённым', en: 'Visiting bookings' },
   'cabinet.menu.media': { uz: 'Sayt rasmlari', ru: 'Фото сайта', en: 'Site images' },
+  'cabinet.menu.funnel': { uz: 'Bron voronkasi', ru: 'Воронка записи', en: 'Booking funnel' },
   'cabinet.menu.doctorArea': { uz: 'Shifokor kabineti', ru: 'Кабинет врача', en: 'Doctor cabinet' },
   'cabinet.menu.adminArea': { uz: 'Administrator', ru: 'Администратор', en: 'Administrator' },
 

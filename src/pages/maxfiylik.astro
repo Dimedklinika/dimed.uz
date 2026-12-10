@@ -8,12 +8,12 @@ import { LANGS, LANG_NAMES } from '../data/i18n';
   bloklarda: uz standart ko'rinadi (SEO uchun ham), ru/en tugma bilan
   almashtiriladi (`?lang=ru` yoki eslab qolingan tanlov).
 */
-const updated = '2026-09-05';
+const updated = '2026-12-05';
 ---
 
 <Base
   title="Maxfiylik siyosati — Dimed klinikasi"
-  description="Dimed klinikasi sayti va Telegram boti qanday shaxsiy ma'lumotlarni yig'adi, nima maqsadda ishlatadi, qayerda saqlaydi va bemor qanday huquqlarga ega."
+  description="Dimed klinikasi sayti va Telegram boti orqali bemorlarning shaxsga doir maʼlumotlari qanday yigʻiladi, ishlatiladi, saqlanadi va himoya qilinadi, bemor qanday huquqlarga ega."
 >
   <section class="wrap page">
     <div class="head">
@@ -40,359 +40,408 @@ const updated = '2026-09-05';
     <!-- ================= UZ ================= -->
     <article class="doc glass" data-lang="uz" lang="uz">
       <p class="lede">
-        Ushbu siyosat «Dimed» koʻp ixtisosli tibbiy markazi (Chinoz shahri, Navoiy koʻchasi, 18 —
-        keyingi oʻrinlarda «Klinika») dimed.uz sayti va «Dimed klinikasi boti» (Telegram) orqali
-        shaxsiy maʼlumotlaringizni qanday yigʻishi, ishlatishi va himoya qilishini tushuntiradi.
-        Saytdan yoki botdan foydalanib, siz ushbu siyosatga rozilik bildirasiz.
+        Ushbu Maxfiylik siyosati «Dimed» koʻp ixtisosli tibbiy markazi (Chinoz shahri, Navoiy
+        koʻchasi, 18; keyingi oʻrinlarda — «Klinika») dimed.uz sayti va Klinikaning Telegram boti
+        orqali bemorlarning shaxsga doir maʼlumotlarini qanday yigʻishi, ishlatishi, saqlashi va
+        himoya qilishini belgilaydi. Saytdan yoki botdan foydalanib, siz ushbu siyosat shartlariga
+        rozilik bildirasiz.
       </p>
 
-      <h2>1. Qanday maʼlumotlar yigʻiladi</h2>
+      <h2>1. Yigʻiladigan maʼlumotlar</h2>
       <ul>
-        <li><b>Shaxsni aniqlovchi maʼlumotlar:</b> familiya, ism, sharif (F.I.Sh.), tugʻilgan sana, jins.</li>
-        <li><b>Aloqa maʼlumotlari:</b> telefon raqami, Telegram hisobingizning identifikatori va ismi.</li>
-        <li><b>Navbat maʼlumotlari:</b> tanlangan shifokor, boʻlim, qabul sanasi va vaqti, qabul narxi, navbat holati (band qilingan, koʻchirilgan, boʻlib oʻtgan, kelmagan).</li>
-        <li><b>Tibbiy maʼlumotlar:</b> Klinika laboratoriyasida topshirgan tahlillaringizning natijalari (koʻrsatkich nomi, qiymati, meʼyoriy oraliq, namuna olingan sana).</li>
-        <li><b>Fikr-mulohaza:</b> qabuldan keyin shifokorga qoʻygan bahoyingiz va izohingiz (ixtiyoriy).</li>
-        <li><b>Texnik maʼlumotlar:</b> kirish sessiyasi, tanlangan til va brauzerda saqlanadigan qulaylik sozlamalari. Sayt reklama trekerlari va tahliliy skriptlardan foydalanmaydi.</li>
+        <li><b>Shaxsni aniqlovchi maʼlumotlar:</b> familiya, ism, otasining ismi, tugʻilgan sana, jins.</li>
+        <li><b>Aloqa maʼlumotlari:</b> telefon raqami, Telegram hisobining identifikatori va undagi ism.</li>
+        <li><b>Navbat maʼlumotlari:</b> boʻlim, shifokor, qabul sanasi va vaqti, xizmat narxi, navbat holati.</li>
+        <li><b>Tibbiy maʼlumotlar:</b> Klinika laboratoriyasida topshirilgan tahlillar natijalari (koʻrsatkich nomi, qiymati, meʼyoriy oraliq, namuna olingan sana).</li>
+        <li><b>Fikr-mulohazalar:</b> qabuldan keyin shifokorga qoʻyilgan baho va izoh (ixtiyoriy).</li>
+        <li><b>Texnik maʼlumotlar:</b> kirish holati va saytdan qulay foydalanish uchun zarur sozlamalar (masalan, tanlangan til).</li>
       </ul>
       <p>
-        F.I.Sh., tugʻilgan sana va jins Klinikaning «1C» hisob tizimidagi bemor kartangizdan olinadi
-        yoki navbat olayotganda siz oʻzingiz kiritasiz. Telefon raqami faqat Telegram kontaktini
-        ulashganingizda olinadi.
+        Shaxsga doir maʼlumotlar Klinikaning hisob tizimidagi bemor kartangizdan olinadi yoki navbat
+        olayotganda siz tomoningizdan kiritiladi. Telefon raqami faqat siz Telegram orqali oʻz
+        kontaktingizni ulashganingizda olinadi.
       </p>
 
-      <h2>2. Nima maqsadda ishlatiladi</h2>
+      <h2>2. Maʼlumotlardan foydalanish maqsadlari</h2>
       <ul>
-        <li>shifokorga onlayn navbat olish, uni tasdiqlash va vaqtini koʻchirish;</li>
-        <li>shaxsiy kabinetga kirish (Telegram orqali bir martalik kod bilan);</li>
-        <li>tahlil natijalarini shaxsiy kabinetda koʻrsatish va tayyor boʻlganda xabar berish;</li>
-        <li>qabul haqida eslatma va Klinikadan zarur xabarlarni yuborish;</li>
-        <li>xizmat sifatini baholash (qabuldan keyin baho soʻrash);</li>
+        <li>shifokor qabuliga onlayn navbat olish, uni tasdiqlash, koʻchirish va bekor qilish;</li>
+        <li>shaxsiy kabinetga xavfsiz kirishni taʼminlash;</li>
+        <li>tahlil natijalarini shaxsiy kabinetda koʻrsatish va ular tayyor boʻlganda xabar berish;</li>
+        <li>qabul haqida eslatma va Klinikaning xizmatga oid xabarlarini yuborish;</li>
+        <li>xizmat sifatini baholash va yaxshilash;</li>
         <li>qonunchilik talablarini bajarish va tibbiy hujjatlarni yuritish.</li>
       </ul>
-      <p>Maʼlumotlaringiz reklama maqsadida ishlatilmaydi va uchinchi shaxslarga sotilmaydi.</p>
-
-      <h2>3. Qayerda va qanday saqlanadi</h2>
       <p>
-        Maʼlumotlar Amazon Web Services (AWS) bulut platformasidagi DynamoDB maʼlumotlar bazasida
-        shifrlangan holda saqlanadi; unga faqat Klinikaning texnik kalitlari orqali kirish mumkin.
-        Sayt Netlify platformasida joylashgan. Bemor kartasi va tahlil natijalari Klinikaning «1C»
-        tizimi bilan sinxronlanadi — bu tizim Klinikaning oʻzida ishlaydi.
-      </p>
-      <p>
-        Kirish uchun parol ishlatilmaydi: bir martalik kod Telegram orqali yuboriladi va 5 daqiqadan
-        soʻng oʻz kuchini yoʻqotadi. Sayt sessiyasi brauzerda 30 kun saqlanadi; «Chiqish» tugmasi uni
-        darhol tugatadi.
+        Maʼlumotlaringiz reklama maqsadida ishlatilmaydi, uchinchi shaxslarga sotilmaydi va
+        yuqoridagi maqsadlardan boshqasi uchun qoʻllanilmaydi.
       </p>
 
-      <h2>4. Telegram bot orqali xabarlar</h2>
-      <p>«Dimed klinikasi boti» sizga quyidagi xabarlarni yuboradi:</p>
+      <h2>3. Rozilik</h2>
+      <p>
+        Maʼlumotlar sizning roziligingiz asosida qayta ishlanadi. Rozilik Telegram orqali kontaktingizni
+        ulashganingizda va navbat olishda «Maxfiylik siyosatiga roziman» belgisini qoʻyganingizda
+        beriladi. Oila aʼzosi (masalan, voyaga yetmagan farzandingiz) uchun navbat olayotganda siz
+        uning nomidan maʼlumot kiritishga vakolatli ekaningizni tasdiqlaysiz.
+      </p>
+
+      <h2>4. Saqlash va himoya</h2>
+      <p>
+        Maʼlumotlar himoyalangan tashqi maʼlumotlar omborida shifrlangan holda saqlanadi. Omborga
+        kirish faqat Klinika vakolat bergan tizimlar va xodimlar uchun ochiq. Bemor kartasi va tahlil
+        natijalari Klinikaning ichki hisob tizimi bilan muntazam sinxronlanadi.
+      </p>
+      <p>
+        Saytga kirishda parol ishlatilmaydi: Telegram orqali bir martalik kod yuboriladi va u qisqa
+        muddatdan soʻng oʻz kuchini yoʻqotadi. Kirish holati brauzeringizda 30 kungacha saqlanadi;
+        «Chiqish» tugmasi uni darhol tugatadi. Klinika maʼlumotlarni ruxsatsiz kirish, oʻzgartirish va
+        yoʻqotishdan himoya qilish uchun zarur tashkiliy va texnik choralarni koʻradi.
+      </p>
+
+      <h2>5. Telegram orqali xabarlar</h2>
+      <p>Klinikaning Telegram boti sizga quyidagi xabarlarni yuboradi:</p>
       <ul>
         <li>saytga kirish uchun bir martalik kod;</li>
-        <li>navbat band qilingani, koʻchirilgani yoki Klinika tomonidan bekor qilingani haqida tasdiq;</li>
-        <li>qabulga 1 soat qolganda eslatma;</li>
-        <li>tahlil natijasi tayyor boʻlgani va uni koʻrish havolasi;</li>
-        <li>qabuldan keyin shifokorni baholash soʻrovi.</li>
+        <li>navbat band qilingani, koʻchirilgani yoki Klinika tomonidan bekor qilingani haqida xabar;</li>
+        <li>qabul vaqti yaqinlashganda eslatma;</li>
+        <li>tahlil natijasi tayyor boʻlgani haqida xabar va uni koʻrish havolasi;</li>
+        <li>qabuldan keyin xizmatni baholash taklifi.</li>
       </ul>
       <p>
-        Telegram orqali yuborilgan xabarlar Telegram kompaniyasining oʻz maxfiylik siyosatiga ham
-        boʻysunadi. Xabarlarni olishni istamasangiz, botni bloklashingiz mumkin — bunda navbat olish
-        uchun kirish ham ishlamaydi, qabulxonaga qoʻngʻiroq qilib navbat olishingiz mumkin.
+        Telegram orqali yuborilgan xabarlarga Telegram xizmatining oʻz maxfiylik siyosati ham
+        tatbiq etiladi. Xabarlarni olishni istamasangiz, botni bloklashingiz mumkin — bu holda saytga
+        kirish imkoni ham toʻxtaydi, navbatni esa Klinika qabulxonasiga qoʻngʻiroq qilib olishingiz mumkin.
       </p>
 
-      <h2>5. Maʼlumotlarni kim koʻradi</h2>
+      <h2>6. Maʼlumotlardan kim foydalanadi</h2>
       <ul>
-        <li><b>Siz</b> — shaxsiy kabinetda oʻz navbatlaringiz va tahlil natijalaringizni koʻrasiz. Bir telefon raqamiga oila aʼzolari bogʻlangan boʻlsa, ularning navbatlari va natijalari ham shu kabinetda koʻrinadi.</li>
-        <li><b>Qabul qiladigan shifokor</b> — oʻz navbatidagi bemorlarning ismi, qabul vaqti va telefon raqamining niqoblangan koʻrinishini koʻradi.</li>
-        <li><b>Klinika administratsiyasi</b> — navbatlar, narxlar va baholarni boshqarish uchun.</li>
-        <li><b>Laboratoriya xodimlari</b> — tahlil natijalarini «1C» tizimiga kiritish uchun.</li>
+        <li><b>Siz</b> — shaxsiy kabinetda oʻz navbatlaringiz va tahlil natijalaringizni koʻrasiz. Bitta telefon raqamiga oila aʼzolari bogʻlangan boʻlsa, ularning navbatlari va natijalari ham shu kabinetda koʻrinadi.</li>
+        <li><b>Qabul qiluvchi shifokor</b> — oʻz navbatidagi bemorlarning ismi va qabul vaqtini koʻradi; telefon raqami qisman yashirilgan holda koʻrsatiladi.</li>
+        <li><b>Klinika maʼmuriyati va qabulxona</b> — navbatlar, narxlar va xizmat sifatini boshqarish uchun.</li>
+        <li><b>Laboratoriya xodimlari</b> — tahlil natijalarini hisob tizimiga kiritish uchun.</li>
+        <li><b>Texnik xizmat koʻrsatuvchilar</b> — sayt va maʼlumotlar omborining ishlashini taʼminlovchi tashkilotlar; ular maʼlumotlarga faqat shu xizmatni koʻrsatish doirasida va maxfiylik majburiyatlari asosida ega boʻladi.</li>
       </ul>
       <p>
-        Maʼlumotlar boshqa hech kimga berilmaydi, faqat qonun talab qilgan hollarda vakolatli davlat
-        organlariga taqdim etilishi mumkin. Tahlil natijasi havolasini boshqa odam bilan «Ulashish»
-        orqali baham koʻrsangiz, oʻsha havolaga ega har kim natijani koʻra oladi — havolani faqat
-        ishonchli odamlarga yuboring.
+        Maʼlumotlar boshqa shaxslarga berilmaydi, qonunda belgilangan hollarda vakolatli davlat
+        organlarining soʻroviga koʻra taqdim etish bundan mustasno. Tahlil natijasini «Ulashish»
+        orqali boshqa odamga yuborsangiz, havolaga ega boʻlgan har qanday shaxs natijani koʻra oladi —
+        havolani faqat ishonchli shaxslarga yuboring.
       </p>
 
-      <h2>6. Saqlash muddati</h2>
+      <h2>7. Saqlash muddati</h2>
       <ul>
-        <li>kirish kodlari — 5 daqiqa, soʻng avtomatik oʻchiriladi;</li>
-        <li>sayt sessiyasi — 30 kun yoki «Chiqish» bosilguncha;</li>
-        <li>navbatlar tarixi va tahlil natijalari — tibbiy hujjatlar uchun qonunda belgilangan muddat davomida, Klinikadagi bemor kartangiz bilan birga;</li>
-        <li>baholar va izohlar — Klinika ularni yashirguncha yoki siz oʻchirishni soʻraguncha.</li>
+        <li>bir martalik kirish kodlari — bir necha daqiqa, soʻng avtomatik oʻchiriladi;</li>
+        <li>kirish holati — 30 kungacha yoki «Chiqish» bosilguncha;</li>
+        <li>navbatlar tarixi va tahlil natijalari — tibbiy hujjatlar uchun qonunchilikda belgilangan muddat davomida;</li>
+        <li>baholar va izohlar — Klinika ularni yashirgunga yoki siz oʻchirishni soʻragunga qadar.</li>
       </ul>
 
-      <h2>7. Sizning huquqlaringiz</h2>
+      <h2>8. Sizning huquqlaringiz</h2>
       <ul>
-        <li>oʻzingiz haqingizdagi maʼlumotlarni koʻrish (shaxsiy kabinet);</li>
-        <li>notoʻgʻri maʼlumotni tuzatishni soʻrash;</li>
-        <li>maʼlumotlarni oʻchirishni yoki ishlashini toʻxtatishni soʻrash (qonun boʻyicha saqlanishi shart boʻlgan tibbiy hujjatlar bundan mustasno);</li>
-        <li>bot xabarlaridan voz kechish;</li>
-        <li>maʼlumotlaringiz qanday ishlatilayotgani haqida tushuntirish olish.</li>
+        <li>oʻzingiz haqingizdagi maʼlumotlar bilan tanishish (shaxsiy kabinet orqali yoki soʻrov bilan);</li>
+        <li>notoʻgʻri yoki eskirgan maʼlumotni tuzatishni talab qilish;</li>
+        <li>maʼlumotlarni oʻchirishni yoki qayta ishlashni toʻxtatishni talab qilish (qonunga koʻra saqlanishi shart boʻlgan tibbiy hujjatlar bundan mustasno);</li>
+        <li>rozilikni qaytarib olish va bot xabarlaridan voz kechish;</li>
+        <li>maʼlumotlaringiz qanday qayta ishlanayotgani haqida tushuntirish olish.</li>
       </ul>
       <p>
-        Soʻrov uchun quyidagi aloqa vositalaridan foydalaning. Soʻrovlar 10 ish kuni ichida koʻrib
+        Soʻrovingizni quyidagi aloqa vositalari orqali yuboring. Soʻrovlar 10 ish kuni ichida koʻrib
         chiqiladi; shaxsingizni tasdiqlash uchun qoʻshimcha maʼlumot soʻralishi mumkin.
       </p>
 
-      <h2>8. Cookie va brauzer xotirasi</h2>
+      <h2>9. Cookie va brauzer xotirasi</h2>
       <p>
-        Sayt bitta texnik cookie (<code>dimed_session</code>) ishlatadi — u faqat kirganingizni
-        tasdiqlash uchun kerak va boshqa saytlarga uzatilmaydi. Brauzer xotirasida esa tanlangan til
-        kabi qulaylik sozlamalari saqlanadi. Reklama yoki kuzatuv cookie'lari yoʻq.
+        Sayt faqat ishlashi uchun zarur boʻlgan texnik cookie faylidan foydalanadi — u kirganingizni
+        tasdiqlaydi va boshqa saytlarga uzatilmaydi. Brauzer xotirasida tanlangan til va shu kabi
+        qulaylik sozlamalari, shuningdek kirish paytida yoʻqolmasligi uchun tanlangan shifokor va
+        qabul vaqti (30 daqiqagacha) saqlanadi. Sayt onlayn navbat formasining qaysi bosqichigacha
+        yetilganini faqat kunlik umumiy son sifatida hisoblaydi — bu maʼlumot shaxsga bogʻlanmaydi,
+        ism, telefon raqami yoki boshqa identifikator saqlanmaydi. Reklama va kuzatuv cookie fayllari
+        ishlatilmaydi.
       </p>
 
-      <h2>9. Siyosatdagi oʻzgarishlar</h2>
+      <h2>10. Siyosatga oʻzgartirishlar</h2>
       <p>
-        Siyosat yangilanganda uning yangi tahriri shu sahifada eʼlon qilinadi va yuqorida yangilanish
-        sanasi koʻrsatiladi. Muhim oʻzgarishlar haqida bot orqali xabar berishimiz mumkin.
+        Klinika ushbu siyosatga oʻzgartirish kiritishi mumkin. Yangi tahrir shu sahifada eʼlon qilinadi
+        va yuqorida yangilanish sanasi koʻrsatiladi. Muhim oʻzgarishlar haqida bot orqali xabar berilishi mumkin.
       </p>
 
-      <h2>10. Aloqa</h2>
+      <h2>11. Aloqa</h2>
       <p>
         «Dimed» koʻp ixtisosli tibbiy markazi<br />
         {site.address} ({site.addressNote})<br />
         Telefon: <a href={site.phoneHref}>{site.phone}</a><br />
-        Telegram: <a href={site.telegramBot} target="_blank" rel="noopener">Dimed klinikasi boti</a>
+        Telegram: <a href={site.telegramBot} target="_blank" rel="noopener">Klinika boti</a>,
+        <a href={site.telegramChannel} target="_blank" rel="noopener">{site.telegramChannelName}</a>
       </p>
     </article>
 
     <!-- ================= RU ================= -->
     <article class="doc glass" data-lang="ru" lang="ru" hidden>
       <p class="lede">
-        Настоящая политика объясняет, как многопрофильный медицинский центр «Dimed» (г. Чиназ,
-        ул. Навои, 18 — далее «Клиника») собирает, использует и защищает ваши персональные данные
-        через сайт dimed.uz и Telegram-бот «Dimed klinikasi boti». Пользуясь сайтом или ботом, вы
-        соглашаетесь с этой политикой.
+        Настоящая Политика конфиденциальности определяет, как многопрофильный медицинский центр
+        «Dimed» (г. Чиназ, ул. Навои, 18; далее — «Клиника») собирает, использует, хранит и защищает
+        персональные данные пациентов через сайт dimed.uz и Telegram-бот Клиники. Пользуясь сайтом
+        или ботом, вы соглашаетесь с условиями настоящей политики.
       </p>
 
       <h2>1. Какие данные собираются</h2>
       <ul>
-        <li><b>Идентификационные данные:</b> фамилия, имя, отчество (Ф.И.О.), дата рождения, пол.</li>
-        <li><b>Контактные данные:</b> номер телефона, идентификатор и имя вашего аккаунта Telegram.</li>
-        <li><b>Данные записи:</b> выбранный врач, отделение, дата и время приёма, стоимость, статус записи (забронирована, перенесена, состоялась, неявка).</li>
+        <li><b>Идентификационные данные:</b> фамилия, имя, отчество, дата рождения, пол.</li>
+        <li><b>Контактные данные:</b> номер телефона, идентификатор аккаунта Telegram и указанное в нём имя.</li>
+        <li><b>Данные о записи:</b> отделение, врач, дата и время приёма, стоимость услуги, статус записи.</li>
         <li><b>Медицинские данные:</b> результаты анализов, сданных в лаборатории Клиники (название показателя, значение, референсный интервал, дата забора).</li>
-        <li><b>Обратная связь:</b> оценка и комментарий врачу после приёма (по желанию).</li>
-        <li><b>Технические данные:</b> сессия входа, выбранный язык и настройки удобства в браузере. Сайт не использует рекламные трекеры и аналитические скрипты.</li>
+        <li><b>Отзывы:</b> оценка и комментарий врачу после приёма (по желанию).</li>
+        <li><b>Технические данные:</b> состояние входа и настройки, необходимые для удобной работы сайта (например, выбранный язык).</li>
       </ul>
       <p>
-        Ф.И.О., дата рождения и пол берутся из вашей карты пациента в учётной системе «1C» Клиники
-        либо вводятся вами при записи. Номер телефона получаем только когда вы делитесь контактом в
-        Telegram.
+        Персональные данные берутся из вашей карты пациента в учётной системе Клиники либо вводятся
+        вами при записи. Номер телефона мы получаем только тогда, когда вы делитесь контактом в Telegram.
       </p>
 
-      <h2>2. Для чего используются</h2>
+      <h2>2. Цели использования данных</h2>
       <ul>
-        <li>онлайн-запись к врачу, её подтверждение и перенос времени;</li>
-        <li>вход в личный кабинет (одноразовый код через Telegram);</li>
-        <li>показ результатов анализов в личном кабинете и уведомление о готовности;</li>
-        <li>напоминания о приёме и необходимые сообщения от Клиники;</li>
-        <li>оценка качества обслуживания (просьба оценить приём);</li>
+        <li>онлайн-запись на приём к врачу, её подтверждение, перенос и отмена;</li>
+        <li>обеспечение безопасного входа в личный кабинет;</li>
+        <li>отображение результатов анализов в личном кабинете и уведомление об их готовности;</li>
+        <li>напоминания о приёме и служебные сообщения Клиники;</li>
+        <li>оценка и улучшение качества обслуживания;</li>
         <li>выполнение требований законодательства и ведение медицинской документации.</li>
       </ul>
-      <p>Данные не используются в рекламных целях и не продаются третьим лицам.</p>
-
-      <h2>3. Где и как хранятся</h2>
       <p>
-        Данные хранятся в зашифрованном виде в базе данных DynamoDB на облачной платформе Amazon Web
-        Services (AWS); доступ к ней возможен только по техническим ключам Клиники. Сайт размещён на
-        платформе Netlify. Карта пациента и результаты анализов синхронизируются с системой «1C»
-        Клиники, которая работает в самой Клинике.
-      </p>
-      <p>
-        Пароли не используются: одноразовый код отправляется в Telegram и действует 5 минут. Сессия
-        на сайте хранится в браузере 30 дней; кнопка «Выйти» завершает её немедленно.
+        Ваши данные не используются в рекламных целях, не продаются третьим лицам и не применяются
+        для целей, не указанных выше.
       </p>
 
-      <h2>4. Сообщения через Telegram-бот</h2>
-      <p>Бот «Dimed klinikasi boti» отправляет вам:</p>
+      <h2>3. Согласие</h2>
+      <p>
+        Данные обрабатываются на основании вашего согласия. Согласие даётся, когда вы делитесь
+        контактом в Telegram и отмечаете «Согласен с политикой конфиденциальности» при записи. Записывая
+        члена семьи (например, несовершеннолетнего ребёнка), вы подтверждаете, что вправе предоставлять
+        данные от его имени.
+      </p>
+
+      <h2>4. Хранение и защита</h2>
+      <p>
+        Данные хранятся в зашифрованном виде во внешнем защищённом хранилище данных. Доступ к нему
+        имеют только уполномоченные Клиникой системы и сотрудники. Карта пациента и результаты
+        анализов регулярно синхронизируются с внутренней учётной системой Клиники.
+      </p>
+      <p>
+        Пароли для входа не используются: одноразовый код отправляется в Telegram и действует
+        ограниченное время. Состояние входа хранится в браузере до 30 дней; кнопка «Выйти» завершает
+        его немедленно. Клиника принимает необходимые организационные и технические меры для защиты
+        данных от несанкционированного доступа, изменения и утраты.
+      </p>
+
+      <h2>5. Сообщения в Telegram</h2>
+      <p>Telegram-бот Клиники отправляет вам:</p>
       <ul>
         <li>одноразовый код для входа на сайт;</li>
-        <li>подтверждение записи, её переноса или отмены Клиникой;</li>
-        <li>напоминание за 1 час до приёма;</li>
-        <li>уведомление о готовности анализа и ссылку на результат;</li>
-        <li>просьбу оценить врача после приёма.</li>
+        <li>уведомления о записи, её переносе или отмене Клиникой;</li>
+        <li>напоминание перед приёмом;</li>
+        <li>уведомление о готовности результата анализа и ссылку на него;</li>
+        <li>предложение оценить обслуживание после приёма.</li>
       </ul>
       <p>
-        Сообщения в Telegram также подпадают под политику конфиденциальности компании Telegram. Если
-        вы не хотите получать сообщения, заблокируйте бота — тогда вход для онлайн-записи работать не
-        будет, записаться можно по телефону регистратуры.
+        На сообщения в Telegram также распространяется собственная политика конфиденциальности
+        сервиса Telegram. Если вы не хотите получать сообщения, заблокируйте бота — в этом случае вход
+        на сайт станет недоступен, а записаться можно по телефону регистратуры.
       </p>
 
-      <h2>5. Кто видит данные</h2>
+      <h2>6. Кто имеет доступ к данным</h2>
       <ul>
-        <li><b>Вы</b> — в личном кабинете видите свои записи и результаты анализов. Если к одному номеру телефона привязаны члены семьи, их записи и результаты тоже отображаются в этом кабинете.</li>
-        <li><b>Принимающий врач</b> — видит имя пациентов в своей очереди, время приёма и замаскированный номер телефона.</li>
-        <li><b>Администрация Клиники</b> — для управления записями, ценами и оценками.</li>
-        <li><b>Сотрудники лаборатории</b> — для внесения результатов в систему «1C».</li>
+        <li><b>Вы</b> — в личном кабинете видите свои записи и результаты анализов. Если к одному номеру телефона привязаны члены семьи, их записи и результаты также отображаются в этом кабинете.</li>
+        <li><b>Принимающий врач</b> — видит имена пациентов в своей очереди и время приёма; номер телефона показывается частично скрытым.</li>
+        <li><b>Администрация и регистратура Клиники</b> — для управления записями, ценами и качеством обслуживания.</li>
+        <li><b>Сотрудники лаборатории</b> — для внесения результатов в учётную систему.</li>
+        <li><b>Технические подрядчики</b> — организации, обеспечивающие работу сайта и хранилища данных; они получают доступ к данным только в рамках оказания этих услуг и с обязательством соблюдать конфиденциальность.</li>
       </ul>
       <p>
-        Данные никому больше не передаются, кроме случаев, предусмотренных законом, по запросу
-        уполномоченных государственных органов. Если вы поделитесь ссылкой на результат анализа через
-        «Поделиться», результат сможет открыть любой, у кого есть эта ссылка — отправляйте её только
-        доверенным людям.
+        Данные не передаются иным лицам, за исключением предоставления по запросу уполномоченных
+        государственных органов в случаях, предусмотренных законом. Если вы отправите результат
+        анализа через «Поделиться», его сможет открыть любой, у кого есть ссылка, — отправляйте её
+        только доверенным лицам.
       </p>
 
-      <h2>6. Срок хранения</h2>
+      <h2>7. Сроки хранения</h2>
       <ul>
-        <li>коды входа — 5 минут, затем удаляются автоматически;</li>
-        <li>сессия на сайте — 30 дней или до нажатия «Выйти»;</li>
-        <li>история записей и результаты анализов — в течение срока, установленного законом для медицинской документации, вместе с вашей картой пациента в Клинике;</li>
+        <li>одноразовые коды входа — несколько минут, затем удаляются автоматически;</li>
+        <li>состояние входа — до 30 дней или до нажатия «Выйти»;</li>
+        <li>история записей и результаты анализов — в течение срока, установленного законодательством для медицинской документации;</li>
         <li>оценки и комментарии — пока Клиника их не скроет или вы не попросите удалить.</li>
       </ul>
 
-      <h2>7. Ваши права</h2>
+      <h2>8. Ваши права</h2>
       <ul>
-        <li>просматривать данные о себе (личный кабинет);</li>
-        <li>просить исправить неверные данные;</li>
-        <li>просить удалить данные или прекратить их обработку (кроме медицинской документации, хранение которой обязательно по закону);</li>
-        <li>отказаться от сообщений бота;</li>
-        <li>получить разъяснение, как используются ваши данные.</li>
+        <li>знакомиться с данными о себе (в личном кабинете или по запросу);</li>
+        <li>требовать исправления неточных или устаревших данных;</li>
+        <li>требовать удаления данных или прекращения их обработки (кроме медицинской документации, хранение которой обязательно по закону);</li>
+        <li>отозвать согласие и отказаться от сообщений бота;</li>
+        <li>получить разъяснения о том, как обрабатываются ваши данные.</li>
       </ul>
       <p>
-        Для запроса используйте контакты ниже. Запросы рассматриваются в течение 10 рабочих дней; для
-        подтверждения личности могут быть запрошены дополнительные сведения.
+        Направляйте запросы по контактам ниже. Запросы рассматриваются в течение 10 рабочих дней;
+        для подтверждения личности могут быть запрошены дополнительные сведения.
       </p>
 
-      <h2>8. Cookie и память браузера</h2>
+      <h2>9. Cookie и память браузера</h2>
       <p>
-        Сайт использует один технический cookie (<code>dimed_session</code>) — только для
-        подтверждения входа, он не передаётся другим сайтам. В памяти браузера хранятся настройки
-        удобства, например выбранный язык. Рекламных и отслеживающих cookie нет.
+        Сайт использует только технический cookie-файл, необходимый для работы, — он подтверждает
+        вход и не передаётся другим сайтам. В памяти браузера хранятся настройки удобства, например
+        выбранный язык, а также выбранные врач и время приёма (до 30 минут), чтобы они не потерялись
+        при входе. Сайт учитывает, до какого шага онлайн-записи доходят посетители, только в виде
+        общего числа за день — эти данные не связаны с личностью, имя, номер телефона или иные
+        идентификаторы не сохраняются. Рекламные и отслеживающие cookie-файлы не используются.
       </p>
 
-      <h2>9. Изменения политики</h2>
+      <h2>10. Изменения политики</h2>
       <p>
-        При обновлении политики новая редакция публикуется на этой странице с указанием даты
-        обновления. О существенных изменениях мы можем сообщить через бот.
+        Клиника может вносить изменения в настоящую политику. Новая редакция публикуется на этой
+        странице с указанием даты обновления. О существенных изменениях мы можем сообщить через бота.
       </p>
 
-      <h2>10. Контакты</h2>
+      <h2>11. Контакты</h2>
       <p>
         Многопрофильный медицинский центр «Dimed»<br />
         г. Чиназ, ул. Навои, 18 (рядом с торговым центром «Abdurashid»)<br />
         Телефон: <a href={site.phoneHref}>{site.phone}</a><br />
-        Telegram: <a href={site.telegramBot} target="_blank" rel="noopener">Dimed klinikasi boti</a>
+        Telegram: <a href={site.telegramBot} target="_blank" rel="noopener">бот Клиники</a>,
+        <a href={site.telegramChannel} target="_blank" rel="noopener">{site.telegramChannelName}</a>
       </p>
     </article>
 
     <!-- ================= EN ================= -->
     <article class="doc glass" data-lang="en" lang="en" hidden>
       <p class="lede">
-        This policy explains how the Dimed multi-specialty medical center (Chinoz, Navoiy street 18 —
-        the “Clinic”) collects, uses and protects your personal data through the dimed.uz website and
-        the “Dimed klinikasi boti” Telegram bot. By using the website or the bot you agree to this
-        policy.
+        This Privacy Policy sets out how the Dimed multi-specialty medical center (Chinoz, Navoiy
+        street 18; the “Clinic”) collects, uses, stores and protects patients’ personal data through
+        the dimed.uz website and the Clinic’s Telegram bot. By using the website or the bot you agree
+        to the terms of this policy.
       </p>
 
-      <h2>1. What data we collect</h2>
+      <h2>1. Data we collect</h2>
       <ul>
         <li><b>Identity data:</b> last name, first name, patronymic, date of birth, sex.</li>
-        <li><b>Contact data:</b> phone number, your Telegram account ID and name.</li>
-        <li><b>Appointment data:</b> chosen doctor, department, visit date and time, fee, appointment status (booked, rescheduled, completed, no-show).</li>
+        <li><b>Contact data:</b> phone number, your Telegram account ID and the name shown in it.</li>
+        <li><b>Appointment data:</b> department, doctor, visit date and time, service fee, appointment status.</li>
         <li><b>Medical data:</b> results of tests taken at the Clinic’s laboratory (indicator name, value, reference range, sample date).</li>
         <li><b>Feedback:</b> your rating and comment for the doctor after a visit (optional).</li>
-        <li><b>Technical data:</b> sign-in session, chosen language and convenience settings stored in your browser. The website uses no advertising trackers or analytics scripts.</li>
+        <li><b>Technical data:</b> sign-in status and settings needed for convenient use of the website (for example, the chosen language).</li>
       </ul>
       <p>
-        Name, date of birth and sex come from your patient record in the Clinic’s “1C” accounting
-        system or are entered by you when booking. The phone number is obtained only when you share
-        your contact in Telegram.
+        Personal data comes from your patient record in the Clinic’s accounting system or is entered by
+        you when booking. We receive your phone number only when you share your contact in Telegram.
       </p>
 
-      <h2>2. Why we use it</h2>
+      <h2>2. Purposes of use</h2>
       <ul>
-        <li>online booking with a doctor, its confirmation and rescheduling;</li>
-        <li>signing in to your personal account (one-time code via Telegram);</li>
+        <li>online booking of a doctor’s appointment, its confirmation, rescheduling and cancellation;</li>
+        <li>secure sign-in to your personal account;</li>
         <li>showing test results in your account and notifying you when they are ready;</li>
-        <li>visit reminders and necessary messages from the Clinic;</li>
-        <li>service quality assessment (asking you to rate a visit);</li>
+        <li>visit reminders and service messages from the Clinic;</li>
+        <li>assessing and improving the quality of our services;</li>
         <li>meeting legal requirements and keeping medical records.</li>
       </ul>
-      <p>Your data is not used for advertising and is never sold to third parties.</p>
-
-      <h2>3. Where and how it is stored</h2>
       <p>
-        Data is stored encrypted in a DynamoDB database on the Amazon Web Services (AWS) cloud
-        platform; it is accessible only with the Clinic’s technical keys. The website is hosted on
-        Netlify. Your patient record and test results are synchronised with the Clinic’s “1C” system,
-        which runs at the Clinic itself.
-      </p>
-      <p>
-        No passwords are used: a one-time code is sent to Telegram and expires after 5 minutes. The
-        website session is kept in your browser for 30 days; the “Sign out” button ends it
-        immediately.
+        Your data is not used for advertising, is never sold to third parties and is not used for any
+        purpose other than those listed above.
       </p>
 
-      <h2>4. Messages via the Telegram bot</h2>
-      <p>The “Dimed klinikasi boti” bot sends you:</p>
+      <h2>3. Consent</h2>
+      <p>
+        Data is processed on the basis of your consent. You give consent when you share your contact
+        in Telegram and tick “I agree to the privacy policy” when booking. When booking for a family
+        member (for example, a child under 18), you confirm that you are entitled to provide data on
+        their behalf.
+      </p>
+
+      <h2>4. Storage and protection</h2>
+      <p>
+        Data is stored encrypted in a secure external data store. Access is limited to systems and
+        staff authorised by the Clinic. Patient records and test results are regularly synchronised
+        with the Clinic’s internal accounting system.
+      </p>
+      <p>
+        No passwords are used: a one-time code is sent via Telegram and expires shortly. Your sign-in
+        is kept in the browser for up to 30 days; the “Sign out” button ends it immediately. The Clinic
+        takes appropriate organisational and technical measures to protect data against unauthorised
+        access, alteration and loss.
+      </p>
+
+      <h2>5. Telegram messages</h2>
+      <p>The Clinic’s Telegram bot sends you:</p>
       <ul>
         <li>a one-time code to sign in to the website;</li>
-        <li>confirmation that an appointment was booked, rescheduled or cancelled by the Clinic;</li>
-        <li>a reminder 1 hour before the visit;</li>
-        <li>a notification that a test result is ready, with a link to view it;</li>
-        <li>a request to rate the doctor after the visit.</li>
+        <li>notices that an appointment was booked, rescheduled or cancelled by the Clinic;</li>
+        <li>a reminder before your visit;</li>
+        <li>a notice that a test result is ready, with a link to view it;</li>
+        <li>an invitation to rate the service after your visit.</li>
       </ul>
       <p>
         Messages sent via Telegram are also subject to Telegram’s own privacy policy. If you do not
-        want to receive messages, you may block the bot — online booking sign-in will then stop
-        working; you can still book by calling the reception.
+        want to receive messages, you can block the bot — signing in to the website will then no longer
+        be possible, but you can still book by calling the reception.
       </p>
 
-      <h2>5. Who can see the data</h2>
+      <h2>6. Who has access to the data</h2>
       <ul>
         <li><b>You</b> — in your personal account you see your appointments and test results. If family members are linked to the same phone number, their appointments and results are shown in this account too.</li>
-        <li><b>The treating doctor</b> — sees the names of patients in their queue, visit times and a masked phone number.</li>
-        <li><b>Clinic administration</b> — to manage appointments, prices and ratings.</li>
-        <li><b>Laboratory staff</b> — to enter test results into the “1C” system.</li>
+        <li><b>The treating doctor</b> — sees the names of patients in their queue and visit times; the phone number is partially masked.</li>
+        <li><b>Clinic management and reception</b> — to manage appointments, prices and service quality.</li>
+        <li><b>Laboratory staff</b> — to enter test results into the accounting system.</li>
+        <li><b>Technical service providers</b> — organisations that keep the website and data store running; they access data only to provide these services and under confidentiality obligations.</li>
       </ul>
       <p>
-        Data is not disclosed to anyone else, except to authorised state bodies in cases required by
-        law. If you share a test result link via “Share”, anyone with that link can open the result —
-        send it only to people you trust.
+        Data is not disclosed to anyone else, except to authorised state bodies upon request in cases
+        provided for by law. If you send a test result via “Share”, anyone with the link can open it —
+        share it only with people you trust.
       </p>
 
-      <h2>6. Retention period</h2>
+      <h2>7. Retention</h2>
       <ul>
-        <li>sign-in codes — 5 minutes, then deleted automatically;</li>
-        <li>website session — 30 days or until you press “Sign out”;</li>
-        <li>appointment history and test results — for the period set by law for medical records, together with your patient record at the Clinic;</li>
+        <li>one-time sign-in codes — a few minutes, then deleted automatically;</li>
+        <li>sign-in status — up to 30 days or until you press “Sign out”;</li>
+        <li>appointment history and test results — for the period required by law for medical records;</li>
         <li>ratings and comments — until the Clinic hides them or you ask for deletion.</li>
       </ul>
 
-      <h2>7. Your rights</h2>
+      <h2>8. Your rights</h2>
       <ul>
-        <li>view the data we hold about you (personal account);</li>
-        <li>ask us to correct inaccurate data;</li>
+        <li>access the data we hold about you (in your account or on request);</li>
+        <li>ask us to correct inaccurate or outdated data;</li>
         <li>ask us to delete data or stop processing it (except medical records that must be kept by law);</li>
-        <li>opt out of bot messages;</li>
-        <li>get an explanation of how your data is used.</li>
+        <li>withdraw consent and opt out of bot messages;</li>
+        <li>receive an explanation of how your data is processed.</li>
       </ul>
       <p>
-        Use the contacts below for requests. Requests are handled within 10 working days; we may ask
-        for additional information to verify your identity.
+        Send requests using the contacts below. Requests are handled within 10 working days; we may
+        ask for additional information to verify your identity.
       </p>
 
-      <h2>8. Cookies and browser storage</h2>
+      <h2>9. Cookies and browser storage</h2>
       <p>
-        The website uses a single technical cookie (<code>dimed_session</code>) — only to confirm
-        that you are signed in; it is not shared with other websites. Browser storage keeps
-        convenience settings such as the chosen language. There are no advertising or tracking
-        cookies.
+        The website uses only a technical cookie that is necessary for it to work — it confirms that
+        you are signed in and is not shared with other websites. Browser storage keeps convenience
+        settings such as the chosen language, as well as the selected doctor and appointment time (for
+        up to 30 minutes) so that they are not lost while you sign in. The website counts how far
+        visitors get in the online booking form only as daily totals — these figures are not linked to
+        any person, and no name, phone number or other identifier is stored. No advertising or tracking
+        cookies are used.
       </p>
 
-      <h2>9. Changes to this policy</h2>
+      <h2>10. Changes to this policy</h2>
       <p>
-        When the policy is updated, the new version is published on this page with the update date
-        shown above. We may notify you of significant changes via the bot.
+        The Clinic may amend this policy. The new version is published on this page with the update
+        date shown above. We may notify you of significant changes via the bot.
       </p>
 
-      <h2>10. Contact</h2>
+      <h2>11. Contact</h2>
       <p>
         Dimed multi-specialty medical center<br />
         Chinoz, Navoiy street 18 (next to the Abdurashid shopping center)<br />
         Phone: <a href={site.phoneHref}>{site.phone}</a><br />
-        Telegram: <a href={site.telegramBot} target="_blank" rel="noopener">Dimed klinikasi boti</a>
+        Telegram: <a href={site.telegramBot} target="_blank" rel="noopener">Clinic bot</a>,
+        <a href={site.telegramChannel} target="_blank" rel="noopener">{site.telegramChannelName}</a>
       </p>
     </article>
   </section>
@@ -504,14 +553,6 @@ const updated = '2026-09-05';
   .doc a {
     color: var(--rose);
     font-weight: 600;
-  }
-
-  .doc code {
-    background: var(--chip-bg);
-    border: 1px solid var(--card-brd);
-    border-radius: 6px;
-    padding: 1px 8px;
-    font-size: 13px;
   }
 
   @media (max-width: 600px) {

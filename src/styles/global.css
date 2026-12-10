@@ -97,6 +97,13 @@
   qadam kichik).
 */
 :root {
+  /*
+    iPhone xavfsiz hududlari (viewport-fit=cover, Base.astro). Boshqa
+    qurilmalarda env() = 0 — hech narsa o'zgarmaydi.
+  */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-x: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 16px;
@@ -104,14 +111,15 @@
   --sp-5: 32px;
   --sp-6: 48px;
   --sp-7: 64px;
-  --wrap-pad: var(--sp-4);
+  /* Landshaftda kontent "chelka" (notch) ostiga kirmasin. */
+  --wrap-pad: max(var(--sp-4), var(--safe-x));
   --section-pad: var(--sp-7);
   --card-pad: var(--sp-4);
 }
 
 @media (max-width: 600px) {
   :root {
-    --wrap-pad: var(--sp-3);
+    --wrap-pad: max(var(--sp-3), var(--safe-x));
     --section-pad: var(--sp-6);
     --card-pad: var(--sp-3);
   }
@@ -121,12 +129,20 @@
   box-sizing: border-box;
 }
 
+/*
+  Fon html'da ham: iPhone'da sahifadan tashqari hudud (pastki xavfsiz hudud,
+  "rezina" aylantirish) aynan shu rang bilan bo'yaladi, to'q chiziq qolmaydi.
+*/
 html {
   scroll-behavior: smooth;
+  background-color: var(--bg);
 }
 
 body {
   margin: 0;
+  /* Qisqa sahifada ham fon ekran oxirigacha (dvh — iOS paneli hisobga olinadi). */
+  min-height: 100vh;
+  min-height: 100dvh;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);

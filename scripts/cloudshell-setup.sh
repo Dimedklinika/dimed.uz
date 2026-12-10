@@ -699,10 +699,43 @@ jadval "site_media" "$(cat <<JSON
 JSON
 )"
 
+jadval "funnel" "$(cat <<JSON
+{
+  "TableName": "${PREFIX}_funnel",
+  "AttributeDefinitions": [
+    {
+      "AttributeName": "funnel",
+      "AttributeType": "S"
+    },
+    {
+      "AttributeName": "day",
+      "AttributeType": "S"
+    }
+  ],
+  "KeySchema": [
+    {
+      "AttributeName": "funnel",
+      "KeyType": "HASH"
+    },
+    {
+      "AttributeName": "day",
+      "KeyType": "RANGE"
+    }
+  ],
+  "BillingMode": "PROVISIONED",
+  "ProvisionedThroughput": {
+    "ReadCapacityUnits": 1,
+    "WriteCapacityUnits": 1
+  }
+}
+JSON
+)"
+ttl "funnel" "expires_at"
+
 # --- 2-qadam: jadvallar tayyor bo'lishini kutamiz ---
 echo
 echo "2-qadam: jadvallar tayyor bo'lishini kutamiz"
-for t in users otp_codes individuals doctors schedules appointments analysis_results visits payments lab_results prices rate_limits login_sessions ratings visiting_doctors visiting_bookings site_media; do
+for t in users otp_codes individuals doctors schedules appointments analysis_results visits payments lab_results prices rate_limits login_sessions ratings visiting_doctors visiting_bookings site_media funnel; do
   ddb wait table-exists --table-name "${PREFIX}_$t"
 done
 echo "  hammasi tayyor"

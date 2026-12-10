@@ -49,7 +49,15 @@ const ogImage = new URL('/media/slot/banner', origin).href;
 <html lang={lang ? HTML_LANG[lang] : 'uz'} data-page-lang={lang}>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!--
+      viewport-fit=cover: iPhone'da sahifa foni ekranning pastki (home indicator)
+      va yon (landshaft) xavfsiz hududlarigacha cho'ziladi — avval u yerda
+      Safari / Telegram brauzerining to'q rangli chizig'i qolardi. Kontent esa
+      env(safe-area-inset-*) bilan ichkarida turadi (global.css, Footer).
+    -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f8f3f6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#180f15" media="(prefers-color-scheme: dark)" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />

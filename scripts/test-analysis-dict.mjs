@@ -72,6 +72,15 @@ test('noma\'lum panel nomi asl holida, kalitsiz', () => {
   assert.deepEqual(translateAnalysisName('Maxsus tekshiruv'), { title: 'Maxsus tekshiruv' });
 });
 
+test('1C dagi "Milkrosopiya" imlo xatosi "Mikroskopiya" ga tuzatiladi', () => {
+  assert.deepEqual(translateAnalysisName('Siydik tahlili Milkrosopiya bilan'), {
+    title: 'Siydik tahlili Mikroskopiya bilan',
+  });
+  assert.deepEqual(translateAnalysisName('Siydik tahlili Mikroskopiya bilan'), {
+    title: 'Siydik tahlili Mikroskopiya bilan',
+  });
+});
+
 // --- bonus: ruscha analytlar o'girilgach panel tanildi ---
 test('ruscha CBC analytlari o\'girilgach panel tanildi', () => {
   const ru = ['Гемоглобин', 'Эритроциты', 'Лейкоциты', 'Тромбоциты', 'Гематокрит', 'СОЭ'];

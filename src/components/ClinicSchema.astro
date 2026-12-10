@@ -52,7 +52,7 @@ const schema = {
       closes: '22:00',
     },
   ],
-  sameAs: [site.telegramBot, site.instagram, site.facebook],
+  sameAs: [site.telegramChannel, site.instagram, site.facebook],
   availableService: departments.map((d) => ({
     '@type': 'MedicalProcedure',
     name: deptName(d, lang),

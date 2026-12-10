@@ -7,7 +7,13 @@
  *
  * Ishlatish:
  *   node scripts/check-patients.mjs +998901234567
- *   node scripts/check-patients.mjs +998901234567 --raw   # to'liq JSON
+ *   node scripts/check-patients.mjs +998901234567 --raw      # to'liq JSON
+ *   node scripts/check-patients.mjs +998901234567 --results  # tahlil natijalari
+ *
+ * `--results` — "ro'yxatdan o'tishdan oldingi natijalarim ko'rinmayapti"
+ * degan savolga: natija jadvallarida shu raqamning har bir yozilishi
+ * ("+998…", "998…", 9 xonali, bo'sh joyli) ostida nechta hujjat borligi
+ * va qaysilari saytda ko'rinmasligi (bekor qilingan / o'chirilgan) aytiladi.
  *
  * Skript hech narsa o'zgartirmaydi — faqat o'qiydi.
  */
@@ -21,6 +27,7 @@ const table = `${prefix}_individuals`;
 
 const args = process.argv.slice(2);
 const raw = args.includes('--raw');
+const resultsMode = args.includes('--results');
 const input = args.find((a) => !a.startsWith('--'));
 
 if (!input) {
@@ -39,24 +46,68 @@ printTarget();
 console.log(`Telefon: ${phone}\n`);
 
 /** Telefon bo'yicha barcha yozuvlar (sahifalab, oxirigacha). */
-async function readAll(key) {
+async function readAll(key, tableName = table) {
   const items = [];
   let startKey;
   do {
     const page = await db
       .send(
         new QueryCommand({
-          TableName: table,
+          TableName: tableName,
           KeyConditionExpression: 'phone = :p',
           ExpressionAttributeValues: { ':p': key },
           ExclusiveStartKey: startKey,
         }),
       )
-      .catch(explainMissingTable(table));
+      .catch(explainMissingTable(tableName));
     items.push(...(page.Items ?? []));
     startKey = page.LastEvaluatedKey;
   } while (startKey);
   return items;
+}
+
+/*
+  --results: sayt (netlify/functions/lib/results.ts) bilan bir xil — hamma
+  yozilishlar o'qiladi. Shu yerda har biri alohida ko'rsatiladi: sabab
+  ko'pincha 1C eski hujjatlarni boshqa formatdagi kalit bilan yozgani.
+*/
+if (resultsMode) {
+  const national = phone.slice(-9);
+  const variants = [
+    phone,
+    `998${national}`,
+    national,
+    `+998 ${national.slice(0, 2)} ${national.slice(2, 5)} ${national.slice(5, 7)} ${national.slice(7)}`,
+  ];
+  for (const tableName of [`${prefix}_analysis_results`, `${prefix}_lab_results`]) {
+    console.log(`${tableName}:`);
+    let total = 0;
+    for (const key of variants) {
+      const docs = await readAll(key, tableName);
+      total += docs.length;
+      if (!docs.length) continue;
+      const hidden = docs.filter((d) => d.DeletionMark === true || d.Posted === false).length;
+      // 1C sanasi "21.08.2026 14:30:00" — solishtirish uchun YYYY-MM-DD ga.
+      const dates = docs
+        .map((d) => String(d.Date ?? d.date ?? ''))
+        .map((v) => v.replace(/^(\d{2})\.(\d{2})\.(\d{4}).*/, '$3-$2-$1').slice(0, 10))
+        .filter(Boolean)
+        .sort();
+      console.log(
+        `  "${key}" — ${docs.length} ta yozuv` +
+          (key === phone ? '' : '  ⚠ boshqa format (sayt endi buni ham o‘qiydi)') +
+          (hidden ? `; ${hidden} tasi bekor qilingan/o‘chirilgan — saytda ko‘rinmaydi` : '') +
+          (dates.length ? `; sanalar: ${dates[0]} … ${dates[dates.length - 1]}` : ''),
+      );
+      if (raw) for (const d of docs) console.log(`    ${JSON.stringify(d)}`);
+    }
+    if (!total) console.log('  bu raqam ostida yozuv yo‘q');
+  }
+  console.log(
+    '\nRo‘yxatda yo‘q natija 1C dan hali yuborilmagan yoki boshqa telefon bilan yozilgan bo‘ladi —' +
+      '\n1C dagi bemor kartasidagi telefonni tekshiring.',
+  );
+  process.exit(0);
 }
 
 const rows = await readAll(phone);

@@ -367,6 +367,20 @@ const featuredAnalyses = featured
         </div>
         <div class="c-row">
           <div class="ic">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M21.9 4.1c.3-1.2-.9-2.2-2-1.7L2.7 9.2c-1.2.5-1.1 2.2.1 2.6l4.4 1.4 1.7 5.3c.4 1.1 1.8 1.4 2.6.5l2.4-2.5 4.6 3.4c1 .7 2.4.2 2.6-1L21.9 4.1z"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="k">{h('contact.telegram', lang)}</div>
+            <div class="v">
+              <a class="plain" href={site.telegramChannel} target="_blank" rel="noopener">{site.telegramChannelName}</a>
+              <small>{h('contact.telegram.note', lang)}</small>
+            </div>
+          </div>
+        </div>
+        <div class="c-row">
+          <div class="ic">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="8.5"></circle>
               <path d="M12 7.5V12l3 2.5"></path>
@@ -763,6 +777,8 @@ const featuredAnalyses = featured
     border-radius: 999px;
     padding: 4px 8px;
     font-variant-numeric: tabular-nums;
+    /* Belgi o'rtasidan bo'linmasin — sig'masa butunicha keyingi qatorga o'tadi. */
+    white-space: nowrap;
   }
 
   .doc-card .m-chip.exp {

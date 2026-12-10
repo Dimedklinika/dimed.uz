@@ -32,9 +32,11 @@ const privacyHref = L === 'uz' ? '/maxfiylik' : `/maxfiylik?lang=${L}`;
       <a class="foot-link" href={langHref('/tashrif-shifokorlar', L)} data-t="nav.visiting">{h('nav.visiting', L)}</a>
       <span class="sep" aria-hidden="true">·</span>
       <a class="foot-link" href={privacyHref} data-t="footer.privacy">{h('footer.privacy', L)}</a>
+      <span class="sep" aria-hidden="true">·</span>
+      <a class="foot-link nowrap" href={site.telegramChannel} target="_blank" rel="noopener">Telegram {site.telegramChannelName}</a>
     </p>
     <div class="foot-soc">
-      <a href={site.telegramBot} target="_blank" rel="noopener" aria-label="Telegram">
+      <a href={site.telegramChannel} target="_blank" rel="noopener" aria-label={`Telegram — ${site.telegramChannelName}`} title={site.telegramChannelName}>
         <svg viewBox="0 0 24 24" aria-hidden="true"
           ><path
             d="M21.9 4.1c.3-1.2-.9-2.2-2-1.7L2.7 9.2c-1.2.5-1.1 2.2.1 2.6l4.4 1.4 1.7 5.3c.4 1.1 1.8 1.4 2.6.5l2.4-2.5 4.6 3.4c1 .7 2.4.2 2.6-1L21.9 4.1z"
@@ -73,7 +75,8 @@ const privacyHref = L === 'uz' ? '/maxfiylik' : `/maxfiylik?lang=${L}`;
 
 <style>
   footer {
-    padding: var(--sp-5) 0 var(--sp-6);
+    /* iPhone: pastki xavfsiz hudud (home indicator) ostida matn qolmasin. */
+    padding: var(--sp-5) 0 calc(var(--sp-6) + var(--safe-bottom));
     border-top: 1px solid var(--line);
     margin-top: var(--sp-5);
   }
@@ -103,6 +106,10 @@ const privacyHref = L === 'uz' ? '/maxfiylik' : `/maxfiylik?lang=${L}`;
 
   .foot-link:hover {
     color: var(--rose);
+  }
+
+  .foot-link.nowrap {
+    white-space: nowrap;
   }
 
   .foot-soc {

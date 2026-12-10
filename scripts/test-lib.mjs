@@ -151,11 +151,11 @@ test('buzilgan, begona yoki bo\'sh tekshiruv tokeni rad etiladi', () => {
 console.log('\nShifokor yosh belgisi:');
 test('belgi kim uchunligini so\'z bilan aytadi ("16+" yolg\'iz emas)', () => {
   assert.equal(ageChip('adult', 'uz'), 'Kattalar · 16+');
-  assert.equal(ageChip('child', 'uz'), 'Bolalar · 16 yoshgacha');
+  assert.equal(ageChip('child', 'uz'), 'Bolalar · 16 gacha');
   assert.equal(ageChip('adult', 'ru'), 'Взрослые · 16+');
-  assert.equal(ageChip('child', 'ru'), 'Дети · до 16 лет');
+  assert.equal(ageChip('child', 'ru'), 'Дети · до 16');
   assert.equal(ageChip('adult', 'en'), 'Adults · 16+');
-  assert.equal(ageChip('child', 'en'), 'Children · under 16');
+  assert.equal(ageChip('child', 'en'), 'Kids · under 16');
   for (const lang of ['uz', 'ru', 'en']) assert.equal(ageChip('all', lang), '', 'cheklovsizda belgi yo\'q');
 });
 

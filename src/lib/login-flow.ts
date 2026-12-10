@@ -28,6 +28,12 @@ export type CodeFlowOptions = {
   text: CodeFlowText;
   /** Tugma birinchi marta bosilganda (2-qadamni "ochish" uchun). */
   onStart?: () => void;
+  /**
+   * Kirgandan keyin qaytiladigan sahifa (shu saytdagi yo'l, masalan bron
+   * tanlovi bilan `/?bron=…`). Bot uni "Saytga kirish" havolasiga qo'shadi:
+   * havola Telegram ichidagi brauzerda ochilsa ham bemor o'sha joyga qaytadi.
+   */
+  next?: () => string | null | undefined;
 };
 
 const POLL_EVERY_MS = 2500;
@@ -85,7 +91,14 @@ export function setupCodeFlow(opts: CodeFlowOptions): void {
     let deepLink = button.href;
     let nonce: string | null = null;
     try {
-      const res = await fetch('/api/auth-start', { method: 'POST', credentials: 'same-origin' });
+      const next = opts.next?.() ?? null;
+      const res = await fetch('/api/auth-start', {
+        method: 'POST',
+        credentials: 'same-origin',
+        ...(next
+          ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify({ next }) }
+          : {}),
+      });
       if (res.ok) {
         const data = (await res.json()) as { nonce: string; deepLink: string };
         nonce = data.nonce;

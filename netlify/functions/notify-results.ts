@@ -1,7 +1,7 @@
 import type { Config, Context } from '@netlify/functions';
 import { UpdateCommand } from '@aws-sdk/lib-dynamodb';
 import { db, TABLES, scanAllPages } from './lib/db.ts';
-import { loadResults, loadAdminReferences } from './lib/results.ts';
+import { loadResultsDetailed, loadAdminReferences } from './lib/results.ts';
 import type { ReferenceRow } from './lib/references.ts';
 import { shareUrl } from './result.ts';
 import { appointmentsOnDate } from './lib/appointments.ts';
@@ -36,6 +36,15 @@ const NOTIFIED_CAP = 500;
 const NEW_PATIENT_DAYS = 3;
 /** Bir ishga tushishda bitta bemorga ko'pi bilan shuncha alohida xabar. */
 const MAX_SEPARATE = 3;
+/*
+  Natijalar endi telefonning boshqa yozilishlari ("998…", 9 xonali …)
+  bo'yicha ham o'qiladi (lib/results.ts). O'sha kalitlarda bemorning ilgari
+  ko'rinmay qolgan eski tarixi turibdi — u birdan "yangi" bo'lib chiqib,
+  bot bir yillik natijalar haqida xabar yubormasin: shu kundan eskisi
+  jimgina belgilanadi (kabinetda ko'rinadi). Yangisi — avvalgidek xabar.
+  Asosiy "+998…" kalitdagi natijalarga bu tegmaydi.
+*/
+const OTHER_KEY_STALE_DAYS = 30;
 
 /*
   Har ishga tushishda hamma bemorning natijalari o'qib chiqilardi:
@@ -146,7 +155,7 @@ async function notifyUser(
   references: readonly ReferenceRow[],
 ): Promise<number> {
   const phone = user.phone as string;
-  const groups = await loadResults(phone, references);
+  const { groups, otherKeyIds } = await loadResultsDetailed(phone, references);
   // Faqat tayyor natijalar: bo'sh (kutilayotgan) hujjat keyin to'lganda xabar oladi.
   const ready = groups.filter((g) => g.status === 'ready');
 
@@ -165,12 +174,20 @@ async function notifyUser(
     baseline = ready.filter((g) => !fresh.includes(g)).map((g) => g.id);
   } else {
     const known = new Set(user.results_notified);
-    fresh = ready.filter((g) => !known.has(g.id));
-    baseline = [...known];
+    const since = addDays(toTashkent(new Date()).dateKey, -OTHER_KEY_STALE_DAYS);
+    const unknown = ready.filter((g) => !known.has(g.id));
+    const backlog = unknown.filter(
+      (g) => otherKeyIds.has(g.id) && (!g.date || g.date.slice(0, 10) < since),
+    );
+    fresh = unknown.filter((g) => !backlog.includes(g));
+    baseline = [...known, ...backlog.map((g) => g.id)];
   }
 
   if (!fresh.length) {
-    if (firstTime) await remember(user.telegram_id, baseline);
+    // Birinchi marta, yoki eski natijalar jimgina qo'shilgan bo'lsa — eslab qolamiz.
+    if (firstTime || baseline.length > (user.results_notified?.length ?? 0)) {
+      await remember(user.telegram_id, baseline);
+    }
     return 0;
   }
 

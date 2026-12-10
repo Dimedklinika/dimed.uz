@@ -1,6 +1,7 @@
 import { QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { TABLES, queryAllPages } from './db.ts';
 import { logToAdmin } from './telegram.ts';
+import { phoneVariants } from './phone.ts';
 import { analyteInfo, type AnalyteDescription } from './analyte-info.ts';
 import { detectPanel } from './panels.ts';
 import { translateAnalyte, translateAnalysisName } from './analysis-dict.ts';
@@ -186,6 +187,68 @@ const queryAll = (input: ConstructorParameters<typeof QueryCommand>[0], where: s
     return [];
   });
 
+/**
+ * Bitta raqamning hamma yozilishlari bo'yicha o'qiydi.
+ *
+ * Natija jadvallarining kaliti — telefon **satri**. 1C uni har doim ham
+ * "+998XXXXXXXXX" qilib yozmagan: eski hujjatlar "998…", 9 xonali yoki
+ * bo'sh joyli ("+998 90 123 45 67") kalit ostida turibdi. Sayt esa faqat
+ * "+998…" bo'yicha o'qirdi — bemor ro'yxatdan o'tgach yangi natijalarni
+ * ko'rardi, oldingilari esa "yo'qolgan" edi. Endi hamma variant o'qiladi
+ * (parallel), bir yozuv ikki kalitda bo'lsa bir marta olinadi.
+ *
+ * Boshqa formatda topilsa — adminga xabar (10 daqiqada bir marta):
+ * 1C'dagi telefon formatini tuzatish kerak.
+ */
+async function queryByPhone(
+  table: string,
+  phone: string,
+  where: string,
+  extra: Partial<ConstructorParameters<typeof QueryCommand>[0]> = {},
+): Promise<{ rows: Record<string, unknown>[]; otherKeyIds: Set<string> }> {
+  const keys = phoneVariants(phone);
+  const pages = await Promise.all(
+    keys.map((key) =>
+      queryAll(
+        {
+          TableName: table,
+          KeyConditionExpression: 'phone = :p',
+          ExpressionAttributeValues: { ':p': key },
+          ...extra,
+        },
+        where,
+      ),
+    ),
+  );
+
+  const seen = new Set<string>();
+  const out: Record<string, unknown>[] = [];
+  /** Faqat boshqa formatdagi kalitda topilganlar (asosiy kalitda yo'q). */
+  const otherKeyIds = new Set<string>();
+  const odd: string[] = [];
+  // keys[0] — asosiy "+998…" kalit, u birinchi o'qiladi.
+  pages.forEach((rows, i) => {
+    if (i > 0 && rows.length) odd.push(`"${keys[i]}" (${rows.length})`);
+    for (const row of rows as Record<string, unknown>[]) {
+      const id = String(row.sort_key ?? '');
+      if (id && seen.has(id)) continue;
+      if (id) seen.add(id);
+      if (i > 0 && id) otherKeyIds.add(id);
+      out.push(row);
+    }
+  });
+  if (odd.length) {
+    await logToAdmin(
+      `${where}/telefon-formati`,
+      new Error(
+        `${phone}: natijalar boshqa formatdagi kalitda ham bor — ${odd.join(', ')}. ` +
+          'Sayt ularni ko‘rsatadi, lekin 1C telefonni "+998XXXXXXXXX" qilib yozishi kerak.',
+      ),
+    );
+  }
+  return { rows: out, otherKeyIds };
+}
+
 const firstText = (...values: (string | undefined)[]): string | null => {
   for (const v of values) {
     const text = v?.trim();
@@ -330,25 +393,27 @@ export async function loadResults(
   phone: string,
   references?: readonly ReferenceRow[],
 ): Promise<ResultGroup[]> {
-  const [manual, oneC] = await Promise.all([
-    queryAll(
-      {
-        TableName: TABLES.labResults,
-        KeyConditionExpression: 'phone = :p',
-        ExpressionAttributeValues: { ':p': phone },
-        ScanIndexForward: false,
-      },
-      'me/lab-natijalar',
-    ),
-    queryAll(
-      {
-        TableName: TABLES.analysisResults,
-        KeyConditionExpression: 'phone = :p',
-        ExpressionAttributeValues: { ':p': phone },
-      },
-      'me/1c-natijalar',
-    ),
+  return (await loadResultsDetailed(phone, references)).groups;
+}
+
+/**
+ * `loadResults` bilan bir xil, qo'shimcha: `otherKeyIds` — faqat telefonning
+ * boshqa yozilishida ("998…", 9 xonali …) topilgan natijalar id'lari.
+ * Bot xabari (notify-results) shular orasidagi eski tarix haqida "yangi
+ * natija" deb yozmasligi uchun.
+ */
+export async function loadResultsDetailed(
+  phone: string,
+  references?: readonly ReferenceRow[],
+): Promise<{ groups: ResultGroup[]; otherKeyIds: Set<string> }> {
+  // Telefonning hamma yozilishlari bo'yicha (queryByPhone izohiga qarang).
+  const [lab, oneCDocs] = await Promise.all([
+    queryByPhone(TABLES.labResults, phone, 'me/lab-natijalar', { ScanIndexForward: false }),
+    queryByPhone(TABLES.analysisResults, phone, 'me/1c-natijalar'),
   ]);
+  const manual = lab.rows;
+  const oneC = oneCDocs.rows;
+  const otherKeyIds = new Set<string>(oneCDocs.otherKeyIds);
 
   /*
     lab_results da ikki xil yozuv uchraydi: saytniki (title/date bilan)
@@ -357,7 +422,7 @@ export async function loadResults(
     tarixi bekor ketmasin, noma'lum shakldagisi esa tashlab yuboriladi,
     yiqilish emas.
   */
-  const manualItems = manual as (ResultRow & AnalysisDocument)[];
+  const manualItems = manual as unknown as (ResultRow & AnalysisDocument)[];
 
   /*
     Sayt API'si (lc-results) har bir ko'rsatkichni alohida yozadi va
@@ -369,6 +434,7 @@ export async function loadResults(
     if (!row.title) continue;
     const date = row.date ?? '';
     const key = `lab-${date}`;
+    if (lab.otherKeyIds.has(row.sort_key)) otherKeyIds.add(key);
     let group = byDate.get(key);
     if (!group) {
       group = {
@@ -411,7 +477,7 @@ export async function loadResults(
   }
 
   const docs = [
-    ...(oneC as AnalysisDocument[]),
+    ...(oneC as unknown as AnalysisDocument[]),
     ...manualItems.filter((r) => !r.title && Array.isArray(r.AnalysisResults)),
   ].filter(isLive);
 
@@ -464,7 +530,12 @@ export async function loadResults(
 
   const groups = [...byDate.values(), ...fromDocs];
   await applyAdminReferences(groups, references);
-  return groups.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
+  // 1C adashib lab_results ga qo'ygan hujjatlar ham (id — sort_key).
+  for (const id of lab.otherKeyIds) otherKeyIds.add(id);
+  return {
+    groups: groups.sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '')),
+    otherKeyIds,
+  };
 }
 
 /**

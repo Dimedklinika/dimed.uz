@@ -162,14 +162,24 @@ export function translateAnalyte(raw: string): string {
   return analyteMap.get(norm(clean)) ?? clean;
 }
 
+/*
+  Ma'lum imlo xatolari. Nom 1C katalogida yoki eski narx ro'yxatida xato
+  yozilgan bo'lsa, 1C uni o'sha holida yuboradi — bemor kabinetda va PDF
+  blankda to'g'ri yozilishini ko'rsin. Faqat aniq so'z almashtiriladi.
+*/
+const TYPOS: [RegExp, string][] = [[/\bMilkrosopiya\b/gi, 'Mikroskopiya']];
+
+const fixTypos = (text: string): string => TYPOS.reduce((acc, [re, to]) => acc.replace(re, to), text);
+
 /**
  * Tahlil (panel) nomini o'zbekchaga o'giradi. Ma'lum panelga tegishli
  * bo'lsa sayt lug'ati kaliti (`panel.cbc`) ham qaytadi — sarlavha
- * uch tilda ko'rsatiladi. Aks holda asl nom fallback bo'ladi.
+ * uch tilda ko'rsatiladi. Aks holda asl nom fallback bo'ladi (ma'lum
+ * imlo xatolari tuzatilgan holda).
  */
 export function translateAnalysisName(raw: string): { title: string; key?: string } {
   const clean = raw.trim();
   const hit = panelMap.get(norm(clean));
   if (hit) return hit.key ? { title: hit.uz, key: hit.key } : { title: hit.uz };
-  return { title: clean };
+  return { title: fixTypos(clean) };
 }

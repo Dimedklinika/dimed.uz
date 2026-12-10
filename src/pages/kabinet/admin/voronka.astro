@@ -1,0 +1,174 @@
+---
+import Cabinet from '../../../layouts/Cabinet.astro';
+import SignInCard from '../../../components/SignInCard.astro';
+import { t } from '../../../data/i18n';
+import '../../../styles/admin-kabinet.css';
+
+/*
+  Admin — bron voronkasi: onlayn navbat formasining qaysi qadamigacha
+  yetib, qayerda tushib qolishgan. Faqat kunlik umumiy sonlar — telefon,
+  ism va boshqa shaxsiy ma'lumot yig'ilmaydi (netlify/functions/funnel.ts).
+*/
+---
+
+<Cabinet
+  title="Bron voronkasi — Admin"
+  description="Onlayn navbat formasining qaysi qadamida bemorlar tushib qolayotgani."
+  eyebrow="Administrator"
+  heading="Bron voronkasi"
+  area="admin"
+  active="voronka"
+>
+  <div class="vadm">
+    <div id="loading" class="state">Yuklanmoqda…</div>
+
+    <SignInCard what={t('signin.what.admin')} whatKey="signin.what.admin" next="/kabinet/admin/voronka" id="denied" hidden />
+
+    <div id="content" hidden>
+      <div class="card glass">
+        <div class="card-head">
+          <h2>Qadamlar</h2>
+          <div class="filters">
+            <button class="mini" type="button" data-range="today">Bugun</button>
+            <button class="mini" type="button" data-range="7">7 kun</button>
+            <button class="mini" type="button" data-range="30">30 kun</button>
+            <button class="mini" type="button" data-range="90">90 kun</button>
+          </div>
+        </div>
+        <div class="filters" style="margin-bottom:16px">
+          <input type="date" id="fromDay" aria-label="Boshlanish sanasi" />
+          <span class="dash">—</span>
+          <input type="date" id="toDay" aria-label="Tugash sanasi" />
+          <button class="mini" type="button" id="reload">Koʻrsatish</button>
+        </div>
+        <div class="chips" id="stats"></div>
+        <p class="empty" id="empty" hidden>Bu oraliqda hali maʼlumot yoʻq.</p>
+        <div class="fn" id="funnel"></div>
+        <p class="hint fn-note">
+          Bir kishi bir urinishda har qadamda bir marta sanaladi (30 daqiqa ichida). Faqat kunlik umumiy
+          son yigʻiladi — telefon, ism yoki boshqa shaxsiy maʼlumot saqlanmaydi. Reklama bloklovchisi
+          yoki maxfiy rejimdagi ayrim tashriflar sanalmasligi mumkin, shuning uchun sonlar taxminiy.
+        </p>
+      </div>
+
+      <div class="card glass">
+        <div class="card-head"><h2>Telegram orqali kirish (4-qadam)</h2></div>
+        <div id="login"></div>
+        <p class="hint">Kirmagan bemor 4-qadamda kirish oynasini koʻradi. Bu yerda — shulardan qanchasi kirib, davom etgani.</p>
+      </div>
+
+      <div class="card glass">
+        <div class="card-head"><h2>Kunlar boʻyicha</h2></div>
+        <div class="fn-scroll" id="days"></div>
+      </div>
+    </div>
+  </div>
+</Cabinet>
+
+<script>
+  import { initFunnelAdmin } from '../../../lib/admin-funnel';
+  initFunnelAdmin();
+</script>
+
+<style is:global>
+  .vadm .fn {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 16px;
+  }
+
+  .vadm .fn-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'lab num'
+      'bar bar'
+      'drop drop';
+    gap: 4px 12px;
+  }
+
+  .vadm .fn-lab {
+    grid-area: lab;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .vadm .fn-num {
+    grid-area: num;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .vadm .fn-num b {
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .vadm .fn-num small {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .vadm .fn-track {
+    grid-area: bar;
+    height: 12px;
+    border-radius: 4px;
+    background: var(--chip-bg);
+    overflow: hidden;
+  }
+
+  .vadm .fn-track i {
+    display: block;
+    height: 100%;
+    background: var(--rose);
+    border-radius: 0 4px 4px 0;
+  }
+
+  .vadm .fn-drop {
+    grid-area: drop;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .vadm .fn-note {
+    margin-top: 16px;
+  }
+
+  .vadm .fn-scroll {
+    overflow-x: auto;
+  }
+
+  .vadm .fn-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .vadm .fn-table th,
+  .vadm .fn-table td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--line);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .vadm .fn-table th:first-child {
+    text-align: left;
+  }
+
+  .vadm .fn-table thead th {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 12px;
+  }
+
+  @media (max-width: 560px) {
+    .vadm .fn-num small {
+      white-space: normal;
+      max-width: 140px;
+    }
+  }
+</style>

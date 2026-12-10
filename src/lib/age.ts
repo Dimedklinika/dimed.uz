@@ -49,6 +49,8 @@ export function fitsAgeGroup(group: AgeGroup, age: number | null): boolean {
   `chip` — shifokor kartasidagi belgi. Faqat "16+" yoki "under 16" yozilsa
   tushunarsiz edi (bemorlar "nima 16+?" deb so'rashdi), shuning uchun
   kim uchunligi so'z bilan aytiladi: "Kattalar" / "Bolalar" va yosh chegarasi.
+  Matn qisqa: kartada va bron ro'yxatida boshqa belgilar bilan bir qatorga
+  sig'ishi kerak ("Bolalar · 16 yoshgacha" mobil ekranda chiqib ketardi).
   `unfit` — bemor shifokorga mos kelmaganda ro'yxatda qisqa izoh.
 */
 type Texts = { chip: string; rejected: string; adminLabel: string; unfit: string };
@@ -63,7 +65,7 @@ const TEXTS: Record<Lang, Record<AgeGroup, Texts>> = {
       unfit: `faqat ${AGE_LIMIT} yoshdan katta`,
     },
     child: {
-      chip: `Bolalar · ${AGE_LIMIT} yoshgacha`,
+      chip: `Bolalar · ${AGE_LIMIT} gacha`,
       rejected: `Bu shifokor faqat ${AGE_LIMIT} yoshgacha bo‘lgan bemorlarni qabul qiladi.`,
       adminLabel: `${AGE_LIMIT} yoshgacha`,
       unfit: `faqat ${AGE_LIMIT} yoshgacha`,
@@ -78,7 +80,7 @@ const TEXTS: Record<Lang, Record<AgeGroup, Texts>> = {
       unfit: `только с ${AGE_LIMIT} лет`,
     },
     child: {
-      chip: `Дети · до ${AGE_LIMIT} лет`,
+      chip: `Дети · до ${AGE_LIMIT}`,
       rejected: `Этот врач принимает только пациентов до ${AGE_LIMIT} лет.`,
       adminLabel: `До ${AGE_LIMIT} лет`,
       unfit: `только до ${AGE_LIMIT} лет`,
@@ -93,7 +95,7 @@ const TEXTS: Record<Lang, Record<AgeGroup, Texts>> = {
       unfit: `${AGE_LIMIT} and older only`,
     },
     child: {
-      chip: `Children · under ${AGE_LIMIT}`,
+      chip: `Kids · under ${AGE_LIMIT}`,
       rejected: `This doctor sees patients under ${AGE_LIMIT} only.`,
       adminLabel: `Under ${AGE_LIMIT}`,
       unfit: `under ${AGE_LIMIT} only`,

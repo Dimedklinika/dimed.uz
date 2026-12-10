@@ -34,6 +34,7 @@ export const TABLES = {
   visitingDoctors: tableName('visiting_doctors'),
   visitingBookings: tableName('visiting_bookings'),
   siteMedia: tableName('site_media'),
+  funnel: tableName('funnel'),
 } as const;
 
 /**
