@@ -683,6 +683,61 @@ for (const [doctor, shown] of [[null, false], ['Ashurov T.', true]]) {
   });
 }
 
+await test('natija sahifasi: til almashsa ko‘rsatkichlar ham tarjima bo‘ladi, ulashilgan havola tilni saqlaydi', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await mockApi(ctx, { signedIn: true });
+  await ctx.route('**/api/result**', (route) => {
+    const body = route.request().url().includes('share=1') ? { url: `${base}/natija?t=tok` } : sampleResult(null);
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+  });
+  await ctx.addInitScript(() => {
+    navigator.share = async (data) => {
+      window.sharedData = data;
+    };
+  });
+  const page = await ctx.newPage();
+  const jsErrors = [];
+  page.on('pageerror', (e) => jsErrors.push(e.message));
+  await page.goto(`${base}/natija?id=doc-1`, { waitUntil: 'networkidle' });
+  await page.waitForSelector('#sheet:not([hidden])');
+  const names = () => page.$$eval('.test-name', (n) => n.map((x) => x.textContent));
+  const values = () => page.$$eval('#rows tr', (rows) => rows.map((r) => r.children[1].textContent.trim()));
+
+  assert.deepEqual(await names(), ['Gemoglobin', 'Oqsil']);
+
+  await page.click('[data-lang-pick="ru"]');
+  assert.deepEqual(await names(), ['Гемоглобин', 'Белок']);
+  assert.deepEqual(await values(), ['132 г/л', 'отрицательный']);
+  assert.equal(await page.textContent('#secTitle'), 'Общий анализ крови');
+  assert.match(await page.textContent('#valSample'), /Кровь/);
+  assert.match(await page.textContent('.clinic'), /Клиника Dimed/);
+
+  // Rus tilida ulashilgan havola qabul qiluvchida ham ruscha ochiladi.
+  await page.click('#btnShare');
+  const shared = await page.waitForFunction(() => window.sharedData).then((h) => h.jsonValue());
+  assert.equal(shared.url, `${base}/natija?t=tok&lang=ru`);
+  assert.match(shared.title, /Общий анализ крови/);
+  const other = await browser.newContext();
+  await mockApi(other, {});
+  await other.route('**/api/result**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ...sampleResult(null), shared: true }) }),
+  );
+  const guest = await other.newPage();
+  await guest.goto(shared.url, { waitUntil: 'networkidle' });
+  assert.equal(await guest.textContent('.test-name'), 'Гемоглобин');
+  await other.close();
+
+  // Sahifa yangilansa til yo'qolmaydi.
+  await page.click('[data-lang-pick="en"]');
+  await page.reload({ waitUntil: 'networkidle' });
+  assert.deepEqual(await names(), ['Haemoglobin', 'Protein']);
+
+  await page.click('[data-lang-pick="uz"]');
+  assert.deepEqual(await values(), ['132 g/L', 'manfiy']);
+  assert.deepEqual(jsErrors, []);
+  await ctx.close();
+});
+
 console.log('\nQo\'shimcha xizmatlar (vidjet):');
 
 const withServices = [

@@ -17,6 +17,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { QON_LEYKOFORMULA } from './real-analytes.mjs';
 
 const libDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'lib');
 const { buildResultDocDefinition, fileSlug, gaugePosition, parseNumber } = await import(
@@ -238,8 +239,8 @@ const printer = new PdfPrinter({
 });
 
 /** Betlar soni va matn qaysi betda (1 dan) — `_pdfMakePages` dan. */
-function layOut(result) {
-  const pages = printer.createPdfKitDocument(buildResultDocDefinition(result, 'uz'))._pdfMakePages;
+function layOut(result, lang = 'uz') {
+  const pages = printer.createPdfKitDocument(buildResultDocDefinition(result, lang))._pdfMakePages;
   const pageOf = (needle) =>
     pages.findIndex((p) =>
       p.items.some((it) => it.type === 'line' && it.item.inlines.map((i) => i.text).join('').includes(needle)),
@@ -262,6 +263,28 @@ test('36 tagacha ko\'rsatkich QR kod bilan birga bitta betga sig\'adi', () => {
     assert.equal(doc.pages, 1, `${n} ta ko'rsatkich: ${doc.pages} bet`);
     assert.equal(doc.pageOf('QR'), 1, `${n} ta: QR 1-betda`);
   }
+});
+
+test('haqiqiy (uzun) nomlar bilan uch tilda ham 36 ta ko\'rsatkich bitta betda', () => {
+  for (const lang of ['uz', 'ru', 'en']) {
+    for (const n of [12, 18, 24, 31, 36]) {
+      const items = withItems(n).items.map((item, i) => ({ ...item, title: QON_LEYKOFORMULA[i % QON_LEYKOFORMULA.length] }));
+      const doc = layOut({ ...withItems(n), items }, lang);
+      assert.equal(doc.pages, 1, `${lang}, ${n} ta ko'rsatkich: ${doc.pages} bet`);
+    }
+  }
+});
+
+test('ko\'rsatkich nomi, qiymati, birligi va biomaterial tanlangan tilda', () => {
+  const items = [
+    { title: 'Gemoglobin', value: '132', unit: 'g/L', reference: '120 — 160', status: 'normal' },
+    { title: 'Oqsil', value: 'manfiy', unit: null, reference: 'manfiy', status: null },
+  ];
+  const ru = allText(buildResultDocDefinition({ ...cbc, items }, 'ru'));
+  for (const text of ['Гемоглобин', 'г/л', 'Белок', 'отрицательный', 'Кровь', 'г. Чиназ']) assert.ok(ru.includes(text), text);
+  for (const text of ['Gemoglobin', 'Oqsil', 'manfiy', 'Qon', 'Chinoz']) assert.ok(!ru.includes(text), `o'zbekcha qoldi: ${text}`);
+  const en = allText(buildResultDocDefinition({ ...cbc, items }, 'en'));
+  for (const text of ['Haemoglobin', 'Protein', 'negative', 'Blood']) assert.ok(en.includes(text), text);
 });
 
 test('joy yetmasa QR izohdan ajralmaydi (birga keyingi betga o\'tadi)', () => {
