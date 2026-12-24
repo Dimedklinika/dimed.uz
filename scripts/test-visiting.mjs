@@ -89,6 +89,16 @@ const nextSaturday = (() => {
   throw new Error('shanba topilmadi');
 })();
 const extraDate = addDaysKey(today, 3);
+// Shifokor kelmaydigan kun: shanbadan keyingi kun, lekin u extraDate bo'lmasin.
+// Payshanba kunlari today+3 yakshanbaga to'g'ri keladi va "shanba + 1" ham
+// kelish kuni bo'lib qolardi — test faqat payshanbada yiqilardi.
+const noVisitDate = (() => {
+  for (let i = 1; i <= 7; i++) {
+    const d = addDaysKey(nextSaturday, i);
+    if (d !== extraDate) return d;
+  }
+  throw new Error('bo‘sh kun topilmadi');
+})();
 
 const goodDoctor = {
   name: { uz: 'Karimov Jasur', ru: 'Каримов Жасур' },
@@ -403,7 +413,7 @@ await test('noto‘g‘ri ma’lumot rad etiladi (kod bilan)', async () => {
     [{ phone: '123' }, 'phone'],
     [{ name: 'x' }, 'name'],
     [{ time: '09:15' }, 'bad_slot'],
-    [{ date: addDaysKey(nextSaturday, 1) }, 'bad_slot'],
+    [{ date: noVisitDate }, 'bad_slot'],
     [{ date: addDaysKey(today, -7) }, 'bad_slot'],
     [{ doctor: 'v-yoqshifokor' }, 'not_found'],
   ];
