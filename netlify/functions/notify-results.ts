@@ -4,6 +4,7 @@ import { db, TABLES, scanAllPages } from './lib/db.ts';
 import { loadResultsDetailed, loadAdminReferences } from './lib/results.ts';
 import type { ReferenceRow } from './lib/references.ts';
 import { shareUrl } from './result.ts';
+import { resultTitle } from '../../src/lib/result-title.ts';
 import { appointmentsOnDate } from './lib/appointments.ts';
 import { toTashkent, addDays } from './lib/time.ts';
 import { botText, isLang, type Lang } from './lib/i18n.ts';
@@ -213,9 +214,9 @@ async function notifyUser(
       await sendMessage(
         user.telegram_id,
         botText('result.ready', lang, {
-          title: group.title,
+          title: resultTitle(group, lang),
           date: fmtDate(group.date),
-          link: shareUrl(request, phone, group.id),
+          link: shareUrl(request, phone, group.id, lang),
         }),
       );
       delivered.push(group.id);

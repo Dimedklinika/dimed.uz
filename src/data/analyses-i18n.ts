@@ -1,4 +1,4 @@
-import type { Lang } from './i18n';
+import type { Lang } from './i18n.ts';
 
 /**
  * Tahlil nomlarining ru/en tarjimasi.

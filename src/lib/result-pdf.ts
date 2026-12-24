@@ -17,6 +17,7 @@
  * Kutubxona npm'dan keladi va o'z domenimizdan yuklanadi — `script-src 'self'`
  * bilan ishlaydi, cdnjs kerak emas (netlify.toml, CSP).
  */
+import { analyteName, biomaterialText, unitText, valueText } from '../data/analytes-i18n.ts';
 import { t, type Lang, type MessageKey } from '../data/i18n.ts';
 import { resultTitle } from './result-title.ts';
 import { formatBirthDate, ageOf } from './birthdate.ts';
@@ -84,6 +85,9 @@ const C = {
 /** Shkala (vizual ko'rsatkich) kengligi, pt. */
 const GAUGE_W = 58;
 
+/** Natija va me'yor ustunlari kengligi, pt: "положительный" bo'linmay sig'sin. */
+const VALUE_W = 88;
+
 /** "5,2" / "1 234.5" / "<0.5" → son; son bo'lmasa null (natija sahifasidagi bilan bir xil). */
 export const parseNumber = (raw: string | null | undefined): number | null => {
   if (!raw) return null;
@@ -138,7 +142,7 @@ const fmtDateTime = (iso: string): string => {
 function density(n: number): { fs: number; pad: number } {
   if (n <= 12) return { fs: 9.5, pad: 7 };
   if (n <= 18) return { fs: 8.5, pad: 5.6 };
-  if (n <= 24) return { fs: 7.6, pad: 4.6 };
+  if (n <= 24) return { fs: 7.6, pad: 3.6 };
   return { fs: 6.8, pad: 1.8 };
 }
 
@@ -182,7 +186,7 @@ export function buildResultDocDefinition(result: PdfResult, lang: Lang): PdfDocD
     ? `${pdfText(formatBirthDate(result.patientBirthDate, lang))}${age !== null ? ` (${tr('result.age', { n: age })})` : ''}`
     : '';
   const gender = result.patientGender ? tr(result.patientGender === 'male' ? 'result.male' : 'result.female') : '';
-  const sample = [fmtDateTime(result.date), pdfText(result.biomaterial), result.sampleId ? `№ ${pdfText(result.sampleId)}` : '']
+  const sample = [fmtDateTime(result.date), pdfText(biomaterialText(result.biomaterial ?? '', lang)), result.sampleId ? `№ ${pdfText(result.sampleId)}` : '']
     .filter(Boolean)
     .join(' · ');
 
@@ -270,13 +274,13 @@ export function buildResultDocDefinition(result: PdfResult, lang: Lang): PdfDocD
     const fill = alert ? C.rowAlert : null;
     const cellMargin = [4, pad, 4, pad] as [number, number, number, number];
     return [
-      { text: pdfText(item.title) || tr('result.col.name'), fontSize: fs, bold: true, color: C.ink, fillColor: fill, margin: cellMargin },
+      { text: pdfText(analyteName(item.title, lang)) || tr('result.col.name'), fontSize: fs, bold: true, color: C.ink, fillColor: fill, margin: cellMargin },
       {
         text: [
-          { text: pdfText(item.value) || '—', bold: true, color: alert ? C.danger : C.ink },
+          { text: pdfText(valueText(item.value ?? '', lang)) || '—', bold: true, color: alert ? C.danger : C.ink },
           // Birlik faqat sonli qiymatga: "manfiy g/L" kabi ma'nosiz yozuv chiqmasin.
           ...(item.unit && /\d/.test(item.value ?? '')
-            ? [{ text: ` ${pdfText(item.unit)}`, color: C.muted, fontSize: fs - 1.5 }]
+            ? [{ text: ` ${pdfText(unitText(item.unit, lang))}`, color: C.muted, fontSize: fs - 1.5 }]
             : []),
         ],
         fontSize: fs,
@@ -284,7 +288,7 @@ export function buildResultDocDefinition(result: PdfResult, lang: Lang): PdfDocD
         margin: cellMargin,
       },
       { text: statusText(item.status), fontSize: fs - 0.5, bold: alert, color: statusColor(item.status), fillColor: fill, margin: cellMargin },
-      { text: pdfText(item.reference) || '—', fontSize: fs, color: C.ink, fillColor: fill, margin: cellMargin },
+      { text: pdfText(valueText(item.reference ?? '', lang)) || '—', fontSize: fs, color: C.ink, fillColor: fill, margin: cellMargin },
       gaugeCell(item, fill, cellMargin),
     ];
   });
@@ -293,7 +297,7 @@ export function buildResultDocDefinition(result: PdfResult, lang: Lang): PdfDocD
     table: {
       headerRows: 1,
       dontBreakRows: true,
-      widths: ['*', 58, 50, 76, GAUGE_W + 8],
+      widths: ['*', VALUE_W, 50, VALUE_W, GAUGE_W + 8],
       body: [
         [
           headCell(tr('result.col.name')),
@@ -393,7 +397,7 @@ export function buildResultDocDefinition(result: PdfResult, lang: Lang): PdfDocD
             width: 'auto',
             stack: [
               { text: '+998 55 9009 103', fontSize: fs - 1, color: C.ink, alignment: 'right', bold: true },
-              { text: pdfText('Chinoz shahri, Navoiy koʻchasi, 18'), fontSize: fs - 2, color: C.muted, alignment: 'right', margin: [0, 1, 0, 0] },
+              { text: tr('result.address'), fontSize: fs - 2, color: C.muted, alignment: 'right', margin: [0, 1, 0, 0] },
             ],
           },
         ],
@@ -408,7 +412,7 @@ export function buildResultDocDefinition(result: PdfResult, lang: Lang): PdfDocD
     ],
     footer: (currentPage: number, pageCount: number) => ({
       columns: [
-        { text: `Dimed klinikasi · Laboratoriya · ${new Date().getFullYear()}`, fontSize: 7.5, color: '#9a8a93', margin: [32, 0, 0, 0] },
+        { text: `${tr('result.clinic')} · ${new Date().getFullYear()}`, fontSize: 7.5, color: '#9a8a93', margin: [32, 0, 0, 0] },
         { text: `${currentPage} / ${pageCount}`, fontSize: 7.5, color: '#9a8a93', alignment: 'right', margin: [0, 0, 32, 0] },
       ],
       margin: [0, 8, 0, 0],

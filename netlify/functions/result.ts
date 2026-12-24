@@ -1,4 +1,5 @@
 import type { Context } from '@netlify/functions';
+import type { Lang } from '../../src/data/i18n.ts';
 import { sessionFrom } from './lib/auth.ts';
 import { findResult } from './lib/results.ts';
 import { createShareToken, createVerifyToken, readShareToken } from './lib/share.ts';
@@ -73,5 +74,6 @@ const withVerifyUrl = <T extends { id: string }>(request: Request, phone: string
   verifyUrl: `${siteOrigin(request)}/tekshirish?v=${createVerifyToken(phone, result.id)}`,
 });
 
-export const shareUrl = (request: Request | undefined, phone: string, id: string): string =>
-  `${siteOrigin(request)}/natija?t=${createShareToken(phone, id)}`;
+/** `lang` — sahifa qaysi tilda ochilsin (uz — standart, manzilga yozilmaydi). */
+export const shareUrl = (request: Request | undefined, phone: string, id: string, lang: Lang = 'uz'): string =>
+  `${siteOrigin(request)}/natija?t=${createShareToken(phone, id)}${lang === 'uz' ? '' : `&lang=${lang}`}`;
