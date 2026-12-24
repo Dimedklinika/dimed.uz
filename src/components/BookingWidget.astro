@@ -1,14 +1,16 @@
 ---
 import { departments } from '../data/departments';
-import { activeDoctors as doctors } from '../data/doctors';
+import { activeDoctors, type Doctor } from '../data/doctors';
 import DeptIcon from './DeptIcon.astro';
 import { t, type Lang } from '../data/i18n';
 
 interface Props {
   /** Ommaviy sahifada — o'sha sahifaning tili; berilmasa o'zbekcha. */
   lang?: Lang;
+  /** Boshlang'ich shifokorlar (build paytida bazadan); berilmasa repodagi ro'yxat. */
+  doctors?: Doctor[];
 }
-const { lang = 'uz' } = Astro.props;
+const { lang = 'uz', doctors = activeDoctors } = Astro.props;
 
 /*
   Navbat vidjeti. Bo'sh slotlar `GET /api/slots` dan keladi — band
@@ -70,6 +72,7 @@ const widgetData = JSON.stringify({ departments, doctors });
   import { createFunnel } from '../lib/funnel-client';
   import { stepEventId } from '../lib/funnel-steps';
   import { applyMediaOverrides } from '../lib/site-content';
+  import { syncDoctorCards } from '../lib/doctor-cards';
 
   const { departments, doctors } = JSON.parse(document.getElementById('widgetData').textContent);
   const lang = getLang();
@@ -1173,23 +1176,11 @@ const widgetData = JSON.stringify({ departments, doctors });
         if (stat) stat.textContent = String(docs.length);
 
         /*
-          Ishdan bo'shagan shifokor bazada saqlanadi (navbatlar tarixi
-          uchun), lekin "faolsiz" bo'lgani uchun bemorga ko'rinmasligi
-          kerak — kartasi olib tashlanadi.
+          Kartalar jonli ro'yxatga tenglashadi: ishdan bo'shagan (faolsiz)
+          shifokorning kartasi yashiriladi, sahifa yig'ilgandan keyin admin
+          panelda qo'shilganniki esa qolipdan yaratiladi (issue #14).
         */
-        const liveIds = new Set(docs.map((d) => d.id));
-        document.querySelectorAll('[data-doc-card]').forEach((card) => {
-          card.hidden = !liveIds.has(card.dataset.docCard);
-        });
-
-        // Yosh cheklovi (admin panelda o'zgarsa) kartada ham yangilanadi.
-        docs.forEach((d) => {
-          const chip = document.querySelector(`[data-doc-card="${d.id}"] [data-doc-age]`);
-          if (!chip) return;
-          const text = ageChip(toAgeGroup(d.ageGroup), lang);
-          chip.hidden = !text;
-          chip.textContent = text;
-        });
+        if (syncDoctorCards(docs, lang)) void applyMediaOverrides(document.querySelector('.doc-cards'));
 
         // Yosh cheklovi (admin panelda o'zgarsa) kartada ham yangilanadi.
         docs.forEach((d) => {

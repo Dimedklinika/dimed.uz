@@ -1,14 +1,16 @@
 ---
 import { site } from '../data/site';
-import { activeDoctors, jobText } from '../data/doctors';
+import { activeDoctors, jobText, type Doctor } from '../data/doctors';
 import { departments, deptName } from '../data/departments';
 import { h, HTML_LANG } from '../data/home';
 import type { Lang } from '../data/i18n';
 
 interface Props {
   lang: Lang;
+  /** Sahifadagi shifokorlar (build paytida bazadan); berilmasa repodagi ro'yxat. */
+  doctors?: Doctor[];
 }
-const { lang } = Astro.props;
+const { lang, doctors = activeDoctors } = Astro.props;
 const origin = (Astro.site ?? new URL('https://dimed.uz')).origin;
 
 /*
@@ -57,11 +59,11 @@ const schema = {
     '@type': 'MedicalProcedure',
     name: deptName(d, lang),
   })),
-  employee: activeDoctors.map((d) => ({
+  employee: doctors.map((d) => ({
     '@type': 'Physician',
     name: d.name,
     jobTitle: jobText(d, lang),
-    image: `${origin}${d.photo}`,
+    image: d.photo.startsWith('http') ? d.photo : `${origin}${d.photo}`,
     medicalSpecialty: jobText(d, lang),
   })),
   potentialAction: {

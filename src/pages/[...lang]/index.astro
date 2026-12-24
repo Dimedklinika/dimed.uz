@@ -6,7 +6,8 @@ import VisitingDoctors from '../../components/VisitingDoctors.astro';
 import DeptIcon from '../../components/DeptIcon.astro';
 import { departments, deptName, deptText } from '../../data/departments';
 import { ageChip } from '../../lib/age';
-import { activeDoctors, doctorsByDept, jobText, experienceText, hoursText } from '../../data/doctors';
+import { jobText, experienceText, hoursText } from '../../data/doctors';
+import { loadSiteDoctors } from '../../lib/site-doctors';
 import { site } from '../../data/site';
 import { LANGS, type Lang } from '../../data/i18n';
 import { h, langHref } from '../../data/home';
@@ -25,6 +26,15 @@ export function getStaticPaths() {
 
 const { lang } = Astro.props as { lang: Lang };
 
+/*
+  Shifokorlar build paytida bazadan olinadi (lib/site-doctors.ts) — admin
+  panelda qo'shilgan shifokor ham kartasi bilan HTML'da bo'ladi, qidiruv
+  tizimlari va neyrotarmoqlar uni JS'siz ko'radi. Baza yetib bo'lmasa —
+  repodagi ro'yxat.
+*/
+const { doctors: activeDoctors } = await loadSiteDoctors();
+const doctorsByDept = (deptId: string) => activeDoctors.filter((d) => d.deptId === deptId);
+
 const featured = ['19', '57', '23', '29', '798', '693', '691'];
 const featuredAnalyses = featured
   .map((code) => analyses.find((a) => a.code === code))
@@ -32,7 +42,7 @@ const featuredAnalyses = featured
 ---
 
 <Base lang={lang} title={h('meta.title', lang)} description={h('meta.description', lang)}>
-  <ClinicSchema lang={lang} slot="head" />
+  <ClinicSchema lang={lang} doctors={activeDoctors} slot="head" />
   <!-- Tashrif shifokorlari va almashtirilgan rasmlar — sahifa bilan parallel so'raladi -->
   <link rel="preload" href="/api/site-content" as="fetch" crossorigin="anonymous" slot="head" />
   <header class="hero wrap" id="navbat">
@@ -52,7 +62,7 @@ const featuredAnalyses = featured
           <div class="stat-chip"><b class="g">08:00–22:00</b> {h('hero.stat.daily', lang)}</div>
         </div>
       </div>
-      <BookingWidget lang={lang} />
+      <BookingWidget lang={lang} doctors={activeDoctors} />
     </div>
   </header>
 
@@ -163,6 +173,34 @@ const featuredAnalyses = featured
         ))
       }
     </div>
+    {/*
+      Kartaning qolipi. Build'dan keyin admin panelda qo'shilgan shifokor
+      (sahifa hali qayta yig'ilmagan) `/api/doctors` kelgach shu qolipdan
+      kartaga aylanadi — lib/doctor-cards.ts.
+    */}
+    <template id="docCardTpl">
+      <div class="doc-card glass" data-doc-card="">
+        <div class="ph">
+          <img src="" data-media-slot="" alt="" width="64" height="64" loading="lazy" />
+          <div>
+            <h3 data-f="name"></h3>
+            <div class="jb" data-f="job"></div>
+          </div>
+        </div>
+        <div class="meta">
+          <span class="m-chip exp" data-f="exp" data-label={h('docs.experience', lang)}></span>
+          <span class="m-chip" data-f="hours"></span>
+          <span class="m-chip age" data-doc-age hidden></span>
+          <span class="m-chip rating" data-doc-rating hidden></span>
+        </div>
+        <div class="foot">
+          <span class="slotlen">
+            {h('docs.slot', lang)} <b data-f="slot" data-label={h('docs.minutes', lang)}></b>
+          </span>
+          <button class="btn btn-sm" data-book-dept="" data-book-doc="">{h('hero.cta', lang)}</button>
+        </div>
+      </div>
+    </template>
   </section>
 
   <VisitingDoctors lang={lang} />

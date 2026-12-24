@@ -60,8 +60,8 @@ import { site } from '../data/site';
         <header class="rep-head">
           <div class="logo"><Logo height={28} label="Dimed" /></div>
           <div class="clinic">
-            <b>Dimed klinikasi · Laboratoriya</b>
-            <small>{site.address} · {site.phone}</small>
+            <b data-t="result.clinic">{t('result.clinic')}</b>
+            <small><span data-t="result.address">{t('result.address')}</span> · {site.phone}</small>
           </div>
         </header>
 
@@ -105,7 +105,8 @@ import { site } from '../data/site';
 
 <script>
   import { t, type Lang } from '../data/i18n';
-  import { getLang, bindLangSwitch } from '../lib/lang';
+  import { analyteName, biomaterialText, unitText, valueText } from '../data/analytes-i18n';
+  import { getLang, bindLangSwitch, applyPageLang } from '../lib/lang';
   import { formatBirthDate, ageOf } from '../lib/birthdate';
   import { resultTitle } from '../lib/result-title';
   import { downloadResultPdf, fileSlug } from '../lib/result-pdf';
@@ -217,7 +218,7 @@ import { site } from '../data/site';
       : '';
     const gender = r.patientGender ? tr(r.patientGender === 'male' ? 'result.male' : 'result.female') : '';
     el('valBirth').textContent = [birth, gender].filter(Boolean).join(' / ') || '—';
-    el('valSample').textContent = [fmtDateTime(r.date), r.biomaterial, r.sampleId ? `№ ${r.sampleId}` : '']
+    el('valSample').textContent = [fmtDateTime(r.date), biomaterialText(r.biomaterial ?? '', lang), r.sampleId ? `№ ${r.sampleId}` : '']
       .filter(Boolean)
       .join(' · ') || '—';
     /*
@@ -249,17 +250,17 @@ import { site } from '../data/site';
         return `<tr class="${alert ? 'row-alert' : ''}">
           <td class="cell-full" data-label="${esc(tr('result.col.name'))}">
             <div class="test-name-wrap">
-              <span class="test-name">${esc(item.title)}</span>
-              ${desc ? `<button class="info-btn noprint" type="button" aria-label="Tavsif" data-toggle-desc>ⓘ</button>` : ''}
+              <span class="test-name">${esc(analyteName(item.title, lang))}</span>
+              ${desc ? `<button class="info-btn noprint" type="button" aria-label="${esc(tr('result.about'))}" data-toggle-desc>ⓘ</button>` : ''}
             </div>
             ${desc ? `<span class="test-desc">${esc(desc)}</span>` : ''}
           </td>
-          <td data-label="${esc(tr('result.col.value'))}"><span class="result-val">${esc(item.value ?? '—')}</span>${
+          <td data-label="${esc(tr('result.col.value'))}"><span class="result-val">${esc(valueText(item.value ?? '—', lang))}</span>${
             // Birlik faqat sonli qiymatga: "manfiy g/L" kabi ma'nosiz yozuv chiqmasin.
-            item.unit && /\d/.test(item.value ?? '') ? ` <span class="unit">${esc(item.unit)}</span>` : ''
+            item.unit && /\d/.test(item.value ?? '') ? ` <span class="unit">${esc(unitText(item.unit, lang))}</span>` : ''
           }</td>
           <td data-label="${esc(tr('result.col.status'))}"><span class="badge ${item.status ?? 'none'}">${esc(statusText(item.status))}</span></td>
-          <td data-label="${esc(tr('result.col.range'))}">${esc(item.reference ?? '—')}</td>
+          <td data-label="${esc(tr('result.col.range'))}">${esc(valueText(item.reference ?? '—', lang))}</td>
           <td class="cell-full" data-label="${esc(tr('result.col.gauge'))}">${gauge(item)}</td>
         </tr>`;
       })
@@ -307,10 +308,23 @@ import { site } from '../data/site';
     render();
   }
 
+  /** Natijadan tashqari matnlar: menyu, "← Tahlillarim", kirish paneli, footer. */
+  function applyChrome() {
+    applyPageLang(lang);
+    el('backLink').textContent = `← ${tr('cabinet.menu.results')}`;
+  }
+
   bindLangSwitch(document, (picked) => {
     lang = picked;
+    // Manzilda ham: sahifa yangilansa yoki manzil nusxalansa til yo'qolmasin.
+    const url = new URL(location.href);
+    url.searchParams.set('lang', lang);
+    history.replaceState(history.state, '', url);
+    applyChrome();
     render();
   });
+  applyChrome();
+  el('state').textContent = tr('common.loading');
 
   // ---------- PDF (D2): brauzerda yasaladi ----------
   const showToast = (text: string) => {
@@ -356,8 +370,14 @@ import { site } from '../data/site';
         /* havola olinmasa joriy manzil ulashiladi */
       }
     }
-    const title = `Dimed — ${result.title}`;
-    const text = `${result.patientName ?? ''} — ${result.title}`.trim();
+    // Ruscha/inglizcha ko'rib turib ulashilsa, qabul qiluvchida ham shu tilda ochiladi.
+    const link = new URL(url, location.href);
+    if (lang === 'uz') link.searchParams.delete('lang');
+    else link.searchParams.set('lang', lang);
+    url = link.href;
+    const heading = resultTitle(result, lang);
+    const title = `Dimed — ${heading}`;
+    const text = `${result.patientName ?? ''} — ${heading}`.trim();
     if (navigator.share) {
       try {
         await navigator.share({ title, text, url });

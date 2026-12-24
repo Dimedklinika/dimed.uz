@@ -13,6 +13,7 @@ import { logToAdmin } from './lib/telegram.ts';
 import { AGE_GROUPS, isAgeGroup, toAgeGroup } from './lib/age.ts';
 import { formatServices, parseServices } from './lib/services.ts';
 import { json, error, normalizePhone } from './lib/http.ts';
+import { requestSiteRebuild } from './lib/rebuild.ts';
 
 /**
  * Klinika egasi uchun shifokorlarni boshqarish.
@@ -236,6 +237,8 @@ async function upsertDoctor(body: DoctorInput): Promise<Response> {
     }),
   );
 
+  // Bosh sahifa HTML'idagi shifokor kartalari ham yangilansin.
+  await requestSiteRebuild(`shifokor ${id}`);
   return json({ ok: true, id });
 }
 
@@ -263,5 +266,6 @@ async function deactivateDoctor(body: { id?: string; active?: boolean }): Promis
     throw err;
   }
 
+  await requestSiteRebuild(`shifokor ${id} ${active ? 'yoqildi' : 'o‘chirildi'}`);
   return json({ ok: true, id, active });
 }

@@ -3,6 +3,7 @@ import { requireAdmin } from './lib/admin-auth.ts';
 import { MAX_UPLOAD_BYTES, removeImage, saveImage } from './lib/media.ts';
 import {
   deleteSlot,
+  doctorIdOfSlot,
   doctorSlots,
   getSlot,
   isSlotId,
@@ -15,6 +16,7 @@ import { purgeTags, TAG_SITE_CONTENT } from './lib/cache.ts';
 import { logToAdmin } from './lib/telegram.ts';
 import { isMissingTable, setupProblem } from './lib/aws-errors.ts';
 import { json, error } from './lib/http.ts';
+import { requestSiteRebuild } from './lib/rebuild.ts';
 
 /**
  * /admin — saytdagi rasmlar (banner, galereya, shifokorlar).
@@ -69,7 +71,11 @@ async function list(): Promise<Response> {
   return json({ slots }, 200, noStore);
 }
 
-const purgeSlot = (slot: string) => purgeTags([TAG_SITE_CONTENT, `media-${slot}`]);
+const purgeSlot = async (slot: string) => {
+  await purgeTags([TAG_SITE_CONTENT, `media-${slot}`]);
+  // Shifokor rasmi bosh sahifa HTML'ida ham bor (build paytida yoziladi).
+  if (doctorIdOfSlot(slot)) await requestSiteRebuild(`rasm ${slot}`);
+};
 
 async function replace(request: Request): Promise<Response> {
   const slot = new URL(request.url).searchParams.get('slot');

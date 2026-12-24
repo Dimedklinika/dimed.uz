@@ -350,6 +350,7 @@ Netlify → Site settings → Environment variables.
 | `PAYME_TEST_KEY` | Payme sinov kaliti | kassa ochilgach |
 | `PAYMENT_ENABLED` | Hozircha bo'sh (kassada to'lash); kassadan keyin `1` | keyin |
 | `SITE_URL` | `https://dimed.uz` — bot xabarlaridagi havolalar uchun | tayyor |
+| `DIMED_BUILD_HOOK_URL` | Ixtiyoriy. Netlify → Build & deploy → Build hooks (bepul). Admin shifokorni o'zgartirsa sayt qayta yig'iladi | Netlify egasi |
 
 «Men yarataman» deganlari — tasodifiy parollar, ularni hech kimdan
 so'ramaysiz. Kerak bo'lsa o'zingiz ham yaratasiz: `openssl rand -base64 32`.
@@ -395,7 +396,22 @@ Faqat `ADMIN_TELEGRAM_IDS` ro'yxatidagi hisob kira oladi.
 
 Admin panelda qilingan o'zgarish bron oynasida **darhol** ko'rinadi
 (vidjet shifokorlarni jonli `/api/doctors` dan oladi). Bosh sahifadagi
-jamoa kartalari esa keyingi deploy'da yangilanadi.
+«Shifokorlarimiz» kartalari ham brauzerda darhol tenglashadi: yangi
+shifokorning kartasi qo'shiladi, o'chirilganniki yashiriladi.
+
+Sahifaning **HTML'i** (qidiruv tizimlari, ChatGPT/Gemini kabi
+neyrotarmoqlar va schema.org razmetkasi shuni o'qiydi) build paytida
+bazadagi `doctors` jadvali va admin yuklagan rasmlardan yoziladi
+(`src/lib/site-doctors.ts`). Buning uchun:
+
+- `DIMED_AWS_ACCESS_KEY_ID` / `DIMED_AWS_SECRET_ACCESS_KEY` ning
+  Netlify'dagi **Scopes** ro'yxatida **Builds** ham belgilangan bo'lsin
+  (faqat Functions bo'lsa build bazani ko'rmaydi va repodagi
+  `src/data/doctors.ts` ro'yxati ishlatiladi — deploy logida
+  `[site-doctors]` qatori qaysi manba ishlatilganini aytadi).
+- Admin o'zgarishidan keyin HTML ham darhol yangilanishi uchun
+  `DIMED_BUILD_HOOK_URL` ga Netlify build hook manzilini qo'ying.
+  Qo'yilmasa HTML navbatdagi deploy'da yangilanadi.
 
 ---
 

@@ -123,6 +123,11 @@ Sarlavha (`lib/results.ts` → `titleOf`) tartib bilan:
 bitta ko'rsatkich bo'lsa uning nomi → uchtagacha bo'lsa nomlari →
 biomaterial → umumiy nom.
 
+Rus va ingliz tilida ko'rsatkich nomlari, matnli qiymatlar («manfiy»),
+birliklar va biomaterial brauzerda `src/data/analytes-i18n.ts` lug'atidan
+o'giriladi (sahifa ham, PDF ham). 1C'da yangi ko'rsatkich paydo bo'lsa
+shu lug'atga qo'shiladi; bo'lmasa nomi 1C yozganidek qoladi.
+
 Nomlar avval `lib/analysis-dict.ts` orqali o'zbekchaga o'giriladi (1C
 ruscha/texnik yuborsa; topilmasa asl nom, I1). 1C me'yoriy oraliq
 bermagan ko'rsatkichga `lib/references.ts` (admin kiritgan) oralig'i
